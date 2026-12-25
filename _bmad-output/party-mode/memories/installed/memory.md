@@ -9,3 +9,4 @@
 - (outcome) Roundtable decisions: thumb movement RELATIVE (changes REQ-01), portrait-only 9:16, score top-left small. Winston: fixed-step 60fps loop, real-ms timers. Murat: manual phone tests + readable game state for script. Spec must be updated after the roundtable.
 - (outcome) Roundtable: visuals drawn in code on canvas (no image files), one colour per amanite row (e.g. red/orange/purple) for 10/20/30 pts; screens = start, game, end, pause; block page scroll during play; debug mode shows version+fps.
 - (outcome) Roundtable closed by Fifi: reference phone = hers; automated test script optional/backlog; spec updated to 27 REQs (REQ-23..27 added, REQ-01 relative, REQ-12 top-left). Next: code with Amelia.
+- (outcome) Code phase done: Lueur d'Amanite v0.1.2 live on GitHub Pages, tested and approved on Fifi's phone. Remaining optional phases: code review, anti-consensus.

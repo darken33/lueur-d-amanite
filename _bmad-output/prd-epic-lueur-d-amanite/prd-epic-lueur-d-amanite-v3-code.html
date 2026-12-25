@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — le code</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  .play{display:inline-block;margin-top:18px;background:var(--glow);color:var(--bg);text-decoration:none;border-radius:99px;padding:8px 22px;font-size:1rem}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  ul{margin:0;padding-left:1.1em} li{margin:.35em 0}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)}
+  .quote{font-style:italic;color:#cfe5df}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal}
+  .diff{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;border:1px solid #2f6b5466;margin-bottom:12px}
+  .diff>div{padding:12px 14px;background:var(--card)}
+  .diff .a{border-right:1px solid #2f6b5466}
+  .diff small{display:block;font-family:ui-monospace,monospace;margin-bottom:4px}
+  .diff .a small{color:var(--old)} .diff .b small{color:var(--new)}
+  .diff .head{grid-column:1/-1;background:#12303f;padding:8px 14px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--glow)}
+  @media (max-width:640px){.diff{grid-template-columns:1fr}.diff .a{border-right:0;border-bottom:1px solid #2f6b5466}}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;color:var(--glow)}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une luciole tire une goutte sur une amanite">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <circle cx="150" cy="124" r="24" fill="url(#g)"><animate attributeName="r" values="20;28;20" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="124" r="5" fill="#fff6bd"/>
+    <ellipse cx="150" cy="60" rx="2.5" ry="6" fill="#f4e27a"><animate attributeName="cy" values="108;50;108" dur="1.6s" repeatCount="indefinite"/></ellipse>
+    <g><animateTransform attributeName="transform" type="translate" values="-50 0;50 0;-50 0" dur="7s" repeatCount="indefinite"/>
+      <g transform="translate(80 16)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#9a5bd0"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+      <g transform="translate(134 16)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#e8902a"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+      <g transform="translate(188 16)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#d8312f"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+    </g>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">Le code : du jeu qui marche au jeu qu'on a envie de rejouer.</p>
+  <p class="meta">Version 3 · jeu 0.1.2 · testé et validé sur téléphone</p>
+  <a class="play" href="https://darken33.github.io/lueur-d-amanite/">Jouer</a>
+  <nav>
+    <a href="#parcours">Le parcours</a><a href="#build">Ce qui a été construit</a><a href="#tests">Les tests de Fifi</a>
+    <a href="#balance">L'équilibre en chiffres</a><a href="#preuves">Les preuves</a><a href="#suite">La suite</a>
+  </nav>
+</header>
+
+<h2 id="parcours">Le parcours, de l'idée au jeu en ligne</h2>
+<div class="card"><div class="tl">
+  <div class="step"><b>1 · Party mode : l'idée</b><small>11 min 52 s</small></div>
+  <div class="step"><b>2 · Spec vérifiable (John)</b><small>8 min 20 s</small></div>
+  <div class="step"><b>2b · Table ronde architecture, UX, tests</b><small>2 min 37 s</small></div>
+  <div class="step now"><b>3 · Le code (Amelia)</b><small>54 min 55 s · de 08:18:14 à 09:13:09</small><br>Le jeu, le déploiement, deux changements de règles et le test sur téléphone.</div>
+  <div class="step"><b>4 · Revue de code · 5 · Anti-consensus</b><small>si le temps le permet</small></div>
+</div></div>
+<div class="stat" style="margin-top:14px">
+  <div><big>1 h 17</big><small>de l'idée au jeu en ligne</small></div>
+  <div><big>28</big><small>exigences</small></div>
+  <div><big>27</big><small>contrôles automatiques</small></div>
+  <div><big>2</big><small>changements de règle</small></div>
+</div>
+
+<h2 id="build">Ce qui a été construit</h2>
+<div class="grid">
+  <div class="card"><b>index.html</b><br>Un seul fichier : canvas, boucle à 60 images par seconde, pouce relatif, vagues, score, pause, écrans de démarrage et de fin. Tous les réglages sont dans un bloc <code>CONFIG</code>.</div>
+  <div class="card"><b>PWA</b><br>Manifest standalone en portrait, icônes 192 et 512, service worker « cache d'abord » avec un cache versionné.</div>
+  <div class="card"><b>Visuels en code</b><br>Amanites, luciole, gouttes et pluie sont dessinées sur le canvas. Une couleur par ligne : violet 30, orange 20, rouge 10.</div>
+  <div class="card"><b>En ligne</b><br>Dépôt public et GitHub Pages en https, donc installable sur téléphone et jouable hors ligne.</div>
+</div>
+
+<h2 id="tests">Les tests de Fifi dans le navigateur</h2>
+<p class="quote">« La fréquence de tir de la luciole est trop rapide : sans bouger, elle élimine tout le temps les amanites. »</p>
+<div class="card">
+  <p><span class="tag t-new">test</span><b>Au centre de l'écran, la luciole immobile perd.</b> Près d'un bord, elle gagne à chaque fois.</p>
+  <p><span class="tag t-chg">cause</span>Les colonnes font 32 de large et sont espacées de 46, avec 14 de vide entre elles. La vague avance par pas de 12. Selon la position, la goutte tombe toujours dans le vide, ou toujours sur une colonne.</p>
+  <p><span class="tag t-dec">leçon</span>Aucun test automatique ne l'avait vu. C'est un joueur qui l'a trouvé, en jouant.</p>
+</div>
+
+<h3>Premier changement : cadence et vitesse</h3>
+<div class="diff"><div class="head">REQ-03 et REQ-06</div>
+  <div class="a"><small>AVANT</small>Tir toutes les 400 ms. Pas de la vague : 800 ms au départ.</div>
+  <div class="b"><small>APRÈS</small>Tir toutes les 800 ms. Pas de la vague : 500 ms au départ.</div></div>
+<h3>Deuxième changement : l'hypothèse de Fifi</h3>
+<p class="quote">« Dans l'original, il n'y avait qu'un tir affiché à l'écran en même temps. »</p>
+<div class="diff"><div class="head">REQ-03 réécrite, REQ-28 ajoutée</div>
+  <div class="a"><small>AVANT</small>Une goutte à cadence fixe, quoi qu'il arrive.</div>
+  <div class="b"><small>APRÈS</small>Une seule goutte à l'écran. La luciole retire 150 ms après que la goutte a touché ou quitté l'écran. La goutte va à 560 au lieu de 420.</div></div>
+<p>Un tir raté bloque la luciole pendant 1,4 s. Un tir qui touche une vague déjà basse relance en 0,4 s. La cadence récompense la précision. <span class="tag t-dec">spec d'abord</span>Les deux changements ont été écrits dans la spec avant le code.</p>
+
+<h2 id="balance">L'équilibre en chiffres</h2>
+<h3>Combien de temps tient une luciole immobile, selon l'endroit où on la pose</h3>
+<div class="chart"><svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Durée de survie d'une luciole immobile selon sa position et la version des règles"></svg>
+  <div class="legend">
+    <span><i style="background:#e08a8a"></i>Tir 400 ms, pas 800 ms</span>
+    <span><i style="background:#f4e27a"></i>Tir 800 ms, pas 500 ms</span>
+    <span><i style="background:#7fe0a8"></i>Une seule goutte, pas 500 ms (version actuelle)</span>
+  </div>
+  <p style="color:var(--dim);font-size:.85rem;margin:8px 0 0">Barre en pointillés : la partie n'était pas finie quand on a arrêté la mesure (3 vagues enchaînées sans geste).</p>
+</div>
+<h3>Et en jouant bien</h3>
+<div class="card" style="padding:0"><table>
+  <tr><th>Visée parfaite simulée</th><th>Vague 1 vidée en</th><th>Amanite la plus basse</th></tr>
+  <tr><td>Tir toutes les 400 ms</td><td>18,6 s</td><td>458 sur 542</td></tr>
+  <tr><td>Une seule goutte (actuel)</td><td>13,1 s</td><td>498 sur 542</td></tr>
+</table></div>
+<p style="color:var(--dim)">Il reste un trou connu : à x=80, la goutte passe toujours entre les colonnes, et la luciole immobile marque 910 points. C'est une bonne piste pour l'atelier.</p>
+
+<h2 id="preuves">Les preuves</h2>
+<div class="grid">
+  <div class="card"><span class="tag t-new">27 / 27</span><b>Contrôles automatiques</b><br>Navigateur simulant un téléphone, horloge simulée : toucher relatif et bornes, cadence, pas latéral, descente, score, défaite, Rejouer, pause, nouvelle vague, manifest, hors ligne.</div>
+  <div class="card"><span class="tag t-new">téléphone</span><b>Test de Fifi</b><br>Jeu essayé sur son téléphone et validé.</div>
+  <div class="card"><span class="tag t-no">sans test dédié</span><b>Cas à surveiller</b><br>Une goutte qui touche deux amanites dans la même image, contact et ligne dans la même image, goutte qui sort de l'écran.</div>
+  <div class="card"><span class="tag t-chg">relation</span><b>Le résultat du build</b><br>Chaque exigence y est reliée à son fichier, sa ligne et son test.</div>
+</div>
+
+<h2 id="suite">La suite</h2>
+<div class="grid">
+  <div class="card"><div class="who"><span class="ico">🕵🏾</span><div><b>Revue de code</b><span>Code Review Crew</span></div></div>Des relecteurs aux angles différents : sécurité, cas limites, simplicité, pragmatisme.</div>
+  <div class="card"><div class="who"><span class="ico">🤨</span><div><b>Anti-consensus</b><span>Anti-Consensus Club</span></div></div>Une équipe dont le seul but est de challenger les choix et de proposer des améliorations.</div>
+  <div class="card"><div class="who"><span class="ico">🍄</span><div><b>À finir chez soi</b><span>le backlog</span></div></div>Boucliers, son, soucoupe bonus, amanites qui tirent des spores, script de test.</div>
+</div>
+
+<footer>La lueur s'allume sur un vrai téléphone. 🍄</footer>
+</main>
+
+<script>
+// Données mesurées (durée de survie en secondes, luciole immobile).
+// alive = la partie n'était pas finie à l'arrêt de la mesure.
+const POS=[180,130,80,40,10,350];
+const SERIES=[
+ {c:"#e08a8a",v:[{s:49},{s:37,alive:1},{s:56,alive:1},{s:97,alive:1},{s:71},{s:69}]},
+ {c:"#f4e27a",v:[{s:25},{s:60},{s:28},{s:34},{s:38},{s:36}]},
+ {c:"#7fe0a8",v:[{s:25},{s:19},{s:85},{s:35},{s:39},{s:36}]}
+];
+const svg=document.getElementById("chart"), NS="http://www.w3.org/2000/svg";
+const L=48,R=12,T=14,B=44,W=640,H=300,max=100,pw=(W-L-R)/POS.length;
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e}
+for(let g=0;g<=100;g+=25){const y=T+(H-T-B)*(1-g/max);el("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"#2f6b5455"});el("text",{x:L-8,y:y+4,"text-anchor":"end",fill:"#8fb0a8","font-size":11},g+" s")}
+POS.forEach((p,i)=>{
+  const gx=L+i*pw, bw=(pw-16)/3;
+  SERIES.forEach((s,j)=>{
+    const d=s.v[i], h=(H-T-B)*Math.min(d.s,max)/max, x=gx+8+j*bw, y=H-B-h;
+    const r=el("rect",{x:x,y:y,width:bw-3,height:h,rx:3,fill:s.c,"fill-opacity":d.alive?".35":".9"});
+    if(d.alive){r.setAttribute("stroke",s.c);r.setAttribute("stroke-dasharray","4 3")}
+    el("text",{x:x+(bw-3)/2,y:y-4,"text-anchor":"middle",fill:"#e6f2ee","font-size":10},(d.alive?"≥ ":"")+d.s);
+  });
+  el("text",{x:gx+pw/2,y:H-B+18,"text-anchor":"middle",fill:"#e6f2ee","font-size":12},"x = "+p);
+});
+el("text",{x:W/2,y:H-6,"text-anchor":"middle",fill:"#8fb0a8","font-size":11},"position de la luciole (zone de jeu de 0 à 360)");
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>

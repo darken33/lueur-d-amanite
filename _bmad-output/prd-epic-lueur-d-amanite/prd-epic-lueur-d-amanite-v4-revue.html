@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — la revue de code</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff; --warn:#e8902a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)} .t-mid{background:var(--warn)}
+  .quote{font-style:italic;color:#cfe5df;margin:.4em 0 0}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  .diff{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;border:1px solid #2f6b5466;margin-bottom:12px}
+  .diff>div{padding:12px 14px;background:var(--card)}
+  .diff .a{border-right:1px solid #2f6b5466}
+  .diff small{display:block;font-family:ui-monospace,monospace;margin-bottom:4px}
+  .diff .a small{color:var(--old)} .diff .b small{color:var(--new)}
+  .diff .head{grid-column:1/-1;background:#12303f;padding:8px 14px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--glow)}
+  @media (max-width:640px){.diff{grid-template-columns:1fr}.diff .a{border-right:0;border-bottom:1px solid #2f6b5466}}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:4px 14px;cursor:pointer}
+  .filters button.on{background:var(--glow);color:var(--bg);border-color:var(--glow)}
+  .find{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .find summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;list-style:none}
+  .find summary::-webkit-details-marker{display:none}
+  .find summary b{flex:1;font-weight:normal}
+  .find summary::after{content:"+";color:var(--dim);font-size:1.2rem}
+  .find[open] summary::after{content:"–"}
+  .find .body{padding:0 16px 14px;border-top:1px solid #2f6b5444}
+  .find .body p{margin:.7em 0 0}
+  .find .body span.k{color:var(--glow);font-family:ui-monospace,monospace;font-size:.8rem;display:block;margin-bottom:2px}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une loupe devant une amanite">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <circle cx="150" cy="124" r="22" fill="url(#g)"><animate attributeName="r" values="18;26;18" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="124" r="5" fill="#fff6bd"/>
+    <g transform="translate(118 20)">
+      <rect x="22" y="40" width="20" height="38" rx="7" fill="#e9dcc3"/>
+      <path d="M0 46a32 26 0 0 1 64 0z" fill="#d8312f"/>
+      <circle cx="18" cy="30" r="5" fill="#fff"/><circle cx="38" cy="22" r="6" fill="#fff"/><circle cx="52" cy="34" r="4.5" fill="#fff"/>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="-34 0;34 0;-34 0" dur="6s" repeatCount="indefinite"/>
+      <circle cx="150" cy="58" r="30" fill="#f4e27a" fill-opacity=".08" stroke="#f4e27a" stroke-width="4"/>
+      <line x1="172" y1="80" x2="196" y2="106" stroke="#f4e27a" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">La revue de code : ce qu'on a trouvé, ce qu'on a réparé, ce qu'on a laissé.</p>
+  <p class="meta">Version 4 · jeu 0.1.3 · 12 min 50 s</p>
+  <nav>
+    <a href="#equipe">L'équipe</a><a href="#trouvaille">Le plantage</a><a href="#constats">Les constats</a>
+    <a href="#lecons">Les leçons</a><a href="#chrono">Chrono</a>
+  </nav>
+</header>
+
+<h2>Le parcours</h2>
+<div class="card"><div class="tl">
+  <div class="step"><b>1 · Party mode · 2 · Spec · 2b · Table ronde</b><small>22 min 49 s</small></div>
+  <div class="step"><b>3 · Le code</b><small>54 min 55 s</small></div>
+  <div class="step now"><b>4 · La revue de code</b><small>12 min 50 s · de 09:35:49 à 09:48:39</small><br>Cinq relecteurs, deux défauts réparés, sept points laissés ouverts.</div>
+  <div class="step"><b>5 · Anti-consensus</b><small>si le temps le permet</small></div>
+</div></div>
+<div class="stat" style="margin-top:14px">
+  <div><big>5</big><small>relecteurs</small></div>
+  <div><big>2</big><small>défauts réparés</small></div>
+  <div><big>7</big><small>points ouverts</small></div>
+  <div><big>0</big><small>faille de sécurité</small></div>
+</div>
+
+<h2 id="equipe">L'équipe de relecture</h2>
+<div class="grid">
+  <div class="card"><div class="who"><span class="ico">🕵🏾</span><div><b>Vex</b><span>Sécurité</span></div></div>
+    <p class="quote">« Aucune entrée venue de l'extérieur, aucun réseau, aucune dépendance : il n'y a rien à pirater. »</p></div>
+  <div class="card"><div class="who"><span class="ico">😤</span><div><b>Grumbal</b><span>L'adversaire</span></div></div>
+    <p class="quote">« Écran de fin à moitié dessiné, plus rien ne bouge, impossible de rejouer. Il faut tuer l'appli. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🤯</span><div><b>Boundary</b><span>Cas limites</span></div></div>
+    <p class="quote">« Un deuxième doigt posé pendant la partie reprend la main sur la luciole. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🧑🏻‍🔧</span><div><b>Yui</b><span>L'artisan</span></div></div>
+    <p class="quote">« Le numéro de version est écrit à trois endroits. Un oubli, et ton téléphone garde l'ancienne. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🧑🏿‍✈️</span><div><b>Dana</b><span>La pragmatique</span></div></div>
+    <p class="quote">« Ça se règle en cinq lignes. Je rends ça prioritaire. Le reste, on le range, on ne gold-plate pas. »</p></div>
+</div>
+
+<h2 id="trouvaille">La trouvaille : un plantage invisible</h2>
+<div class="card">
+  <p><span class="tag t-no">défaut</span><b>Sur un navigateur ancien (iOS 15 et avant), l'écran de fin se fige et on ne peut plus rejouer.</b></p>
+  <p>Le bouton Rejouer était dessiné avec une fonction absente de ces navigateurs. Et la boucle du jeu ne programmait le tour suivant qu'à la fin : la première erreur la tuait pour de bon.</p>
+  <p><span class="tag t-dec">angle mort</span>Le Samsung S24 de Fifi gère cette fonction. Aucun test sur son téléphone n'aurait jamais montré le défaut.</p>
+</div>
+<h3>On l'a d'abord reproduit, avant de le réparer</h3>
+<div class="diff"><div class="head">Même test, deux versions</div>
+  <div class="a"><small>VERSION 0.1.2 (PUBLIÉE)</small>Après Rejouer, la vague ne bouge plus. Une erreur de dessin tue le jeu : <b>2 échecs</b>.</div>
+  <div class="b"><small>VERSION 0.1.3 (RÉPARÉE)</small>La vague avance. Le jeu continue après une erreur : <b>3 réussites sur 3</b>. Le bouton est dessiné à la main, sans la fonction manquante.</div></div>
+<div class="grid">
+  <div class="card"><span class="tag t-new">réparé</span><b>Le bouton Rejouer</b><br>Tracé maison à bouts ronds, vérifié sur une capture d'écran.</div>
+  <div class="card"><span class="tag t-new">réparé</span><b>La boucle de jeu</b><br>Le tour suivant est programmé d'abord, le dessin est protégé : une erreur ignore l'image, pas la partie.</div>
+  <div class="card"><span class="tag t-chg">publié</span><b>Version 0.1.3</b><br>En ligne sur GitHub Pages. Les 27 contrôles de la phase 3 passent toujours.</div>
+</div>
+
+<h2 id="constats">Les constats de la revue</h2>
+<div class="filters" id="filters">
+  <button class="on" data-f="all">Tous (9)</button>
+  <button data-f="fixed">Réparés (2)</button>
+  <button data-f="mid">Moyens (2)</button>
+  <button data-f="low">Faibles (5)</button>
+</div>
+<div id="list"></div>
+
+<h3>Cas sans test dédié</h3>
+<div class="card">Une goutte qui touche deux amanites dans la même image · une amanite qui touche la luciole et franchit la ligne dans la même image · une goutte qui sort par le haut de l'écran.</div>
+
+<h2 id="lecons">Ce que la revue a montré</h2>
+<div class="grid">
+  <div class="card"><b>Un test ne prouve que ce qu'il vérifie</b><br>Les 27 contrôles de la phase 3 passaient tous, et le plantage existait quand même.</div>
+  <div class="card"><b>Le plus gros trou était dans la spec</b><br>REQ-14 (défaite au contact) ne peut pas se produire seule : la ligne du bas est franchie avant. Une règle écrite n'est pas une règle jouable.</div>
+  <div class="card"><b>Le défaut le plus grave était invisible à celle qui testait</b><br>Il fallait un navigateur qu'elle n'a pas, et des relecteurs qui y ont pensé.</div>
+</div>
+
+<h2 id="chrono">Chrono</h2>
+<div class="chart"><svg id="chart" viewBox="0 0 640 220" role="img" aria-label="Durée de chaque phase de l'atelier"></svg>
+  <div class="legend"><span><i style="background:#f4e27a"></i>Phases terminées</span><span><i style="background:#7fe0a8"></i>La revue de code</span></div></div>
+<div class="stat" style="margin-top:14px">
+  <div><big>1 h 30</big><small>de l'idée à la revue</small></div>
+  <div><big>12:50</big><small>la revue</small></div>
+  <div><big>9 → 2 + 7</big><small>constats : réparés + ouverts</small></div>
+</div>
+
+<footer>La lueur éclaire aussi ce qu'on n'a pas encore réparé. 🍄</footer>
+</main>
+
+<script>
+const FIND=[
+ {n:1,sev:"fixed",t:"Écran de fin figé sans roundRect",w:"Le bouton Rejouer utilise une fonction absente avant iOS 16. Plantage, et la boucle ne repart plus.",c:"Fonction absente, et tour suivant programmé seulement après le dessin.",f:"Réparé en 0.1.3 : tracé maison, vérifié avant et après."},
+ {n:2,sev:"fixed",t:"Une erreur de dessin tue le jeu",w:"Une seule erreur dans une image arrête la partie pour toujours.",c:"Aucune protection autour de la boucle.",f:"Réparé en 0.1.3 : tour suivant programmé d'abord, dessin sous protection."},
+ {n:3,sev:"mid",t:"REQ-14 ne se déclenche jamais seule",w:"La spec promet une défaite au contact de la luciole, mais le jeu ne peut pas la produire seule.",c:"La ligne du bas est une hauteur d'amanite au-dessus de la luciole, donc franchie avant tout contact.",f:"Décider : supprimer REQ-14, ou placer la ligne plus bas que le haut de la luciole."},
+ {n:4,sev:"mid",t:"Un second doigt prend la main",w:"Un deuxième doigt posé pendant la partie reprend la luciole, le premier est ignoré.",c:"L'ancrage du mouvement est réécrit à chaque nouveau doigt.",f:"Garder le doigt de départ tant qu'il reste posé, ignorer les autres."},
+ {n:5,sev:"low",t:"Le paysage rétrécit le jeu",w:"REQ-23 dit « portrait ». Installée, la PWA est verrouillée, mais pas dans le navigateur.",c:"Le jeu s'adapte à la hauteur au lieu d'imposer l'orientation.",f:"Afficher « tourne ton téléphone », ou accepter l'écart."},
+ {n:6,sev:"low",t:"La version est écrite à trois endroits",w:"Jeu, nom du cache et README. Un oubli, et le téléphone garde l'ancienne version.",c:"Trois copies à garder synchronisées à la main.",f:"Une seule source, ou une vérification avant de publier."},
+ {n:7,sev:"low",t:"Des valeurs hors du bloc de réglages",w:"INV-2 promet un seul bloc de paramètres. Positions, bouton et textes sont dans le dessin.",c:"Valeurs de présentation écrites en dur.",f:"Les déplacer dans CONFIG."},
+ {n:8,sev:"low",t:"Cache d'abord et aucune politique de contenu",w:"Une version cassée reste sur les téléphones jusqu'à la mise à jour du cache.",c:"Service worker qui sert le cache avant le réseau.",f:"Avertir qu'une mise à jour existe, ajouter une politique de contenu."},
+ {n:9,sev:"low",t:"Spec : doublon « Tests » et « Test »",w:"Deux lignes presque identiques dans « Product specifics ».",c:"Ajout d'une ligne sans retirer l'ancienne.",f:"Supprimer la deuxième."}
+];
+const SEV={fixed:["réparé","t-new"],mid:["moyen","t-mid"],low:["faible","t-chg"]};
+const list=document.getElementById("list");
+function draw(f){
+  list.innerHTML="";
+  FIND.filter(x=>f==="all"||x.sev===f).forEach(x=>{
+    const d=document.createElement("details"); d.className="find";
+    const s=document.createElement("summary");
+    const id=document.createElement("span"); id.className="id"; id.textContent="#"+x.n;
+    const b=document.createElement("b"); b.textContent=x.t;
+    const tg=document.createElement("span"); tg.className="tag "+SEV[x.sev][1]; tg.textContent=SEV[x.sev][0];
+    s.append(id,b,tg); d.append(s);
+    const bd=document.createElement("div"); bd.className="body";
+    [["Constat",x.w],["Cause",x.c],[x.sev==="fixed"?"Correction":"Piste",x.f]].forEach(([k,v])=>{
+      const p=document.createElement("p"); const sp=document.createElement("span"); sp.className="k"; sp.textContent=k;
+      p.append(sp,document.createTextNode(v)); bd.append(p);
+    });
+    d.append(bd); list.append(d);
+  });
+}
+draw("all");
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  draw(b.dataset.f);
+});
+// Graphique : durée des phases en minutes
+const PH=[["Party mode",11.87],["Spec",8.33],["Table ronde",2.62],["Code",54.92],["Revue",12.83]];
+const svg=document.getElementById("chart"), NS="http://www.w3.org/2000/svg";
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e}
+const L=110,R=60,T=10,rowH=38,max=60,w=640-L-R;
+PH.forEach(([n,m],i)=>{
+  const y=T+i*rowH, bw=w*m/max, last=i===PH.length-1;
+  el("text",{x:L-10,y:y+22,"text-anchor":"end",fill:"#e6f2ee","font-size":13},n);
+  el("rect",{x:L,y:y+6,width:bw,height:24,rx:5,fill:last?"#7fe0a8":"#f4e27a","fill-opacity":last?".95":".8"});
+  const mm=Math.floor(m), ss=Math.round((m-mm)*60);
+  el("text",{x:L+bw+8,y:y+23,fill:"#8fb0a8","font-size":12},mm+" min "+String(ss).padStart(2,"0")+" s");
+});
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>
