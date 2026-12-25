@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06121a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lueur d'Amanite">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Lueur d'Amanite</title>
+<style>
+  html,body{margin:0;height:100%;background:#06121a;overflow:hidden;overscroll-behavior:none;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Lueur d'Amanite"></canvas>
+<script>
+'use strict';
+/* ============================================================
+   RÉGLAGES (INV-2) — toutes les valeurs de réglage vivent ici.
+   Les positions sont en unités de la zone de jeu 360 x 640
+   (format 9 sur 16, REQ-23) ; l'écran s'y adapte par homothétie.
+   ============================================================ */
+const CONFIG = {
+  version: '0.1.2',          // doit rester identique au nom du cache dans sw.js
+  debug: false,              // REQ-27 : version + images par seconde
+  world: { width: 360, height: 640 },
+  fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
+  bullet: { speed: 560, w: 4, h: 12 },   // vitesse en unités par seconde
+  firefly: { y: 580, radius: 10 },       // REQ-02 : hauteur fixe
+  wave: {
+    rows: 3, cols: 6,                    // REQ-05 : 18 amanites
+    spacingX: 46, spacingY: 40, top: 70,
+    size: { w: 32, h: 28 },
+    stepX: 12,                           // pas latéral
+    startStepMs: 500,                    // REQ-06
+    speedupMs: 40, minStepMs: 150,       // REQ-08
+    nextWaveReductionMs: 100, minWaveStepMs: 300  // REQ-13
+  },
+  pointsByRow: [30, 20, 10], // REQ-11 : ligne du haut -> ligne du bas
+  texts: {
+    title: "Lueur d'Amanite", tapToPlay: 'touche pour jouer',
+    over: "la lueur s'éteint", replay: 'Rejouer', pause: 'pause', tapToResume: 'touche pour reprendre'
+  },
+  colors: {                  // REQ-26 : une couleur par ligne (haut -> bas)
+    rows: ['#9a5bd0', '#e8902a', '#d8312f'],
+    dots: '#ffffff', stem: '#e9dcc3', bullet: '#f4e27a', glow: '#f4e27a',
+    text: '#e6f2ee', dim: '#8fb0a8', bgTop: '#0b2230', bgBottom: '#06121a', moss: '#0f3a2e'
+  }
+};
+
+const W = CONFIG.world.width, H = CONFIG.world.height;
+const AW = CONFIG.wave.size.w, AH = CONFIG.wave.size.h;
+const SHIP = CONFIG.firefly;
+// REQ-15 : ligne invisible, une hauteur d'amanite au-dessus de la luciole
+const LINE_Y = SHIP.y - SHIP.radius - AH;
+const WAVE_LEFT = (W - ((CONFIG.wave.cols - 1) * CONFIG.wave.spacingX + AW)) / 2;
+const BUTTON = { x: W / 2 - 100, y: 380, w: 200, h: 64 };
+const STEP_MS = 1000 / 60;   // pas fixe à 60 images par seconde
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let scale = 1;
+
+/* ------------------------------ état ------------------------------ */
+const game = {
+  mode: 'start',             // start | playing | paused | over
+  score: 0, wave: 1,
+  stepMs: CONFIG.wave.startStepMs, stepTimer: 0, fireTimer: 0,
+  dir: 1, offX: 0, offY: 0,
+  amanites: [], bullets: [],
+  shipX: W / 2
+};
+let anchor = null;           // { id, touchX, shipX } : mouvement relatif (REQ-01)
+
+function waveStartStepMs(wave) {
+  const w = CONFIG.wave;
+  return Math.max(w.minWaveStepMs, w.startStepMs - w.nextWaveReductionMs * (wave - 1));
+}
+
+function spawnWave() {
+  const w = CONFIG.wave;
+  game.amanites = [];
+  for (let r = 0; r < w.rows; r++)
+    for (let c = 0; c < w.cols; c++) game.amanites.push({ row: r, col: c, alive: true });
+  game.offX = 0; game.offY = 0; game.dir = 1;
+  game.stepTimer = 0;
+  game.stepMs = waveStartStepMs(game.wave);
+  game.bullets = [];
+}
+
+function startGame() {     // REQ-18 : partie neuve
+  game.score = 0; game.wave = 1;
+  game.fireTimer = 0;
+  game.shipX = W / 2;
+  spawnWave();
+  game.mode = 'playing';
+}
+
+const rectOf = a => ({
+  x: WAVE_LEFT + a.col * CONFIG.wave.spacingX + game.offX,
+  y: CONFIG.wave.top + a.row * CONFIG.wave.spacingY + game.offY,
+  w: AW, h: AH
+});
+const alive = () => game.amanites.filter(a => a.alive);
+
+/* ----------------------------- logique ----------------------------- */
+function endGame() { game.mode = 'over'; anchor = null; }   // REQ-16 : un seul passage
+
+function checkDefeat() {
+  for (const a of alive()) {
+    const r = rectOf(a);
+    // REQ-14 : contact avec la luciole (cercle contre rectangle)
+    const cx = Math.max(r.x, Math.min(game.shipX, r.x + r.w));
+    const cy = Math.max(r.y, Math.min(SHIP.y, r.y + r.h));
+    const touch = (cx - game.shipX) ** 2 + (cy - SHIP.y) ** 2 <= SHIP.radius ** 2;
+    // REQ-15 : franchissement de la ligne du bas
+    const line = r.y + r.h >= LINE_Y;
+    if (touch || line) { endGame(); return; }
+  }
+}
+
+function waveStep() {
+  const list = alive();
+  if (!list.length) return;
+  const rects = list.map(rectOf);
+  const minX = Math.min(...rects.map(r => r.x));
+  const maxX = Math.max(...rects.map(r => r.x + r.w));
+  // REQ-06 : pas latéral, borné aux bords
+  let dx = game.dir * CONFIG.wave.stepX;
+  dx = Math.max(-minX, Math.min(W - maxX, dx));
+  game.offX += dx;
+  // REQ-07 : au bord, descendre d'une ligne et inverser
+  if (minX + dx <= 0 || maxX + dx >= W) {
+    game.offY += CONFIG.wave.spacingY;
+    game.dir *= -1;
+  }
+  checkDefeat();
+}
+
+function killAmanite(a) {
+  a.alive = false;
+  game.score += CONFIG.pointsByRow[a.row];                       // REQ-11
+  game.stepMs = Math.max(CONFIG.wave.minStepMs, game.stepMs - CONFIG.wave.speedupMs);  // REQ-08
+  if (!alive().length) { game.wave += 1; spawnWave(); }          // REQ-13
+}
+
+function updateBullets(dt) {
+  const b = CONFIG.bullet;
+  for (const bl of game.bullets) bl.y -= b.speed * dt / 1000;
+  const keep = [];
+  for (const bl of game.bullets) {
+    if (bl.y + b.h < 0) continue;                                 // REQ-10
+    // REQ-09 : la première amanite touchée en montant (la plus basse)
+    let hit = null, hitBottom = -1;
+    for (const a of alive()) {
+      const r = rectOf(a);
+      const overlap = bl.x < r.x + r.w && bl.x + b.w > r.x && bl.y < r.y + r.h && bl.y + b.h > r.y;
+      if (overlap && r.y + r.h > hitBottom) { hit = a; hitBottom = r.y + r.h; }
+    }
+    if (hit) { killAmanite(hit); continue; }
+    keep.push(bl);
+  }
+  game.bullets = keep;
+}
+
+function update(dt) {
+  if (game.mode !== 'playing') return;
+  // REQ-28 : une seule goutte à l'écran
+  // REQ-03 / REQ-04 : tir automatique depuis le centre de la luciole, après le délai
+  if (game.bullets.length) game.fireTimer = 0;
+  else {
+    game.fireTimer += dt;
+    if (game.fireTimer >= CONFIG.fireDelayMs) {
+      game.fireTimer = 0;
+      game.bullets.push({ x: game.shipX - CONFIG.bullet.w / 2, y: SHIP.y - SHIP.radius - CONFIG.bullet.h });
+    }
+  }
+  updateBullets(dt);
+  game.stepTimer += dt;
+  while (game.stepTimer >= game.stepMs && game.mode === 'playing') {
+    game.stepTimer -= game.stepMs;
+    waveStep();
+  }
+}
+
+/* ------------------------------ entrées ----------------------------- */
+function toWorld(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+}
+const inButton = p => p.x >= BUTTON.x && p.x <= BUTTON.x + BUTTON.w && p.y >= BUTTON.y && p.y <= BUTTON.y + BUTTON.h;
+
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const p = toWorld(e);
+  if (game.mode === 'over') { if (inButton(p)) startGame(); else return; }   // REQ-17 / REQ-18
+  else if (game.mode === 'start') startGame();                                // REQ-25
+  else if (game.mode === 'paused') game.mode = 'playing';                     // REQ-22
+  anchor = { id: e.pointerId, touchX: p.x, shipX: game.shipX };
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+});
+canvas.addEventListener('pointermove', e => {
+  if (!anchor || anchor.id !== e.pointerId || game.mode !== 'playing') return;
+  e.preventDefault();
+  const dx = toWorld(e).x - anchor.touchX;                                    // REQ-01
+  game.shipX = Math.max(SHIP.radius, Math.min(W - SHIP.radius, anchor.shipX + dx));
+});
+const release = e => { if (anchor && anchor.id === e.pointerId) anchor = null; };
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+// REQ-24 : aucun défilement de la page
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+// REQ-21 : pause quand l'appli passe en arrière-plan
+function pauseIfPlaying() { if (game.mode === 'playing') { game.mode = 'paused'; anchor = null; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseIfPlaying(); });
+window.addEventListener('pagehide', pauseIfPlaying);
+
+/* ------------------------------ dessin ------------------------------ */
+function resize() {
+  scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = W * scale + 'px';
+  canvas.style.height = H * scale + 'px';
+  canvas.width = Math.round(W * scale * dpr);
+  canvas.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+
+function glow(x, y, r, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(244,226,122,${a})`);
+  g.addColorStop(1, 'rgba(244,226,122,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawBackground(t) {
+  const c = CONFIG.colors;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, c.bgTop); g.addColorStop(0.75, c.bgBottom); g.addColorStop(1, c.moss);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(127,208,192,0.18)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 36; i++) {                    // pluie légère
+    const x = (i * 97) % W;
+    const y = ((t / 6 + i * 53) % (H + 40)) - 20;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 14); ctx.stroke();
+  }
+}
+
+function drawAmanite(a) {
+  const r = rectOf(a), c = CONFIG.colors;
+  ctx.fillStyle = c.stem;
+  ctx.fillRect(r.x + AW * 0.36, r.y + AH * 0.5, AW * 0.28, AH * 0.5);
+  ctx.fillStyle = c.rows[a.row];
+  ctx.beginPath(); ctx.ellipse(r.x + AW / 2, r.y + AH * 0.58, AW / 2, AH * 0.58, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c.dots;
+  for (const [dx, dy, rad] of [[0.26, 0.3, 2.4], [0.5, 0.18, 2.8], [0.74, 0.3, 2.4]]) {
+    ctx.beginPath(); ctx.arc(r.x + AW * dx, r.y + AH * dy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawShip(t) {
+  const flick = 0.85 + 0.15 * Math.sin(t / 140);
+  glow(game.shipX, SHIP.y, SHIP.radius * 3.2, 0.55 * flick);
+  ctx.fillStyle = '#fff6bd';
+  ctx.beginPath(); ctx.arc(game.shipX, SHIP.y, SHIP.radius * 0.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function text(str, x, y, size, color, align = 'center') {
+  ctx.fillStyle = color; ctx.textAlign = align;
+  ctx.font = `${size}px Georgia, "Iowan Old Style", serif`;
+  ctx.fillText(str, x, y);
+}
+
+function drawOverlay(title, sub) {
+  ctx.fillStyle = 'rgba(6,18,26,0.7)'; ctx.fillRect(0, 0, W, H);
+  text(title, W / 2, 250, 30, CONFIG.colors.glow);
+  if (sub) text(sub, W / 2, 292, 16, CONFIG.colors.dim);
+}
+
+let fps = 0, fpsCount = 0, fpsStart = 0;
+function render(t) {
+  const c = CONFIG.colors, tx = CONFIG.texts;
+  drawBackground(t);
+  if (game.mode === 'start') {
+    glow(W / 2, 330, 70 + 8 * Math.sin(t / 400), 0.6);
+    ctx.fillStyle = '#fff6bd'; ctx.beginPath(); ctx.arc(W / 2, 330, 6, 0, Math.PI * 2); ctx.fill();
+    text(tx.title, W / 2, 230, 34, c.glow);
+    text(tx.tapToPlay, W / 2, 470, 18, c.dim);
+  } else {
+    for (const a of alive()) drawAmanite(a);
+    ctx.fillStyle = c.bullet;
+    for (const b of game.bullets) {
+      ctx.beginPath(); ctx.ellipse(b.x + CONFIG.bullet.w / 2, b.y + CONFIG.bullet.h / 2, CONFIG.bullet.w / 2, CONFIG.bullet.h / 2, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    drawShip(t);
+    text('score ' + game.score, 12, 24, 14, c.text, 'left');      // REQ-12
+    if (game.mode === 'paused') drawOverlay(tx.pause, tx.tapToResume);
+    if (game.mode === 'over') {                                   // REQ-17
+      drawOverlay(tx.over, 'score ' + game.score);
+      ctx.fillStyle = c.glow;
+      ctx.beginPath(); ctx.roundRect(BUTTON.x, BUTTON.y, BUTTON.w, BUTTON.h, 32); ctx.fill();
+      text(tx.replay, W / 2, BUTTON.y + 41, 24, c.bgBottom);
+    }
+  }
+  if (CONFIG.debug) text('v' + CONFIG.version + ' · ' + fps + ' fps', W - 12, 24, 12, c.dim, 'right');  // REQ-27
+}
+
+/* ------------------------------- boucle ------------------------------ */
+let last = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(now - last, 250); last = now;
+  if (now - fpsStart >= 1000) { fps = fpsCount; fpsCount = 0; fpsStart = now; }
+  fpsCount++;
+  if (game.mode === 'playing') {
+    acc += dt;
+    for (let n = 0; acc >= STEP_MS && n < 10; n++) { update(STEP_MS); acc -= STEP_MS; }
+  } else acc = 0;
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ------------------ état lisible depuis un script (tests) ----------------- */
+window.__game = {
+  config: CONFIG,
+  lineY: LINE_Y,
+  getState: () => ({
+    mode: game.mode, score: game.score, wave: game.wave, stepMs: game.stepMs,
+    shipX: game.shipX, bullets: game.bullets.length,
+    amanites: alive().map(a => Object.assign({ row: a.row, col: a.col }, rectOf(a)))
+  })
+};
+
+resize();
+requestAnimationFrame(t => { last = fpsStart = t; frame(t); });
+if ('serviceWorker' in navigator) {   // REQ-20
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — la table ronde</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38cc;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    font-family:Georgia,"Iowan Old Style",serif; line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  /* pluie */
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;
+    background:linear-gradient(transparent,#7fd0c055);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  /* lucioles */
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);
+    box-shadow:0 0 12px 4px #f4e27a88;z-index:0;animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 16px 80px}
+  header{text-align:center;padding:72px 0 24px}
+  header svg{width:min(340px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.4rem);margin:.2em 0 0;letter-spacing:.02em;
+    text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.15rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.9rem;margin-top:1rem;
+    font-family:ui-monospace,Menlo,monospace}
+  h2{font-size:1.3rem;color:var(--glow);margin:56px 0 16px;
+    font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:18px;
+    backdrop-filter:blur(4px);transition:transform .25s,border-color .25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--glow)}
+  .who{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .ico{font-size:2rem;filter:drop-shadow(0 0 8px #f4e27a44)}
+  .who b{display:block;font-size:1.1rem}
+  .who span{color:var(--dim);font-size:.85rem}
+  .card blockquote{margin:0;font-style:italic;color:#cfe5df}
+  .card blockquote::before{content:"« "}
+  .card blockquote::after{content:" »"}
+  .tag{display:inline-block;margin-top:10px;font-size:.75rem;color:var(--bg);
+    background:var(--glow);border-radius:99px;padding:2px 10px;font-family:ui-monospace,monospace}
+  /* décisions */
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{width:32%;color:var(--glow);font-weight:normal}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  ul{margin:0;padding-left:1.1em}
+  li{margin:.3em 0}
+  .mush{color:var(--cap)}
+  .timer{display:flex;gap:16px;flex-wrap:wrap}
+  .timer div{flex:1;min-width:140px;text-align:center;background:var(--card);
+    border-radius:14px;padding:16px;border:1px solid #2f6b5466}
+  .timer big{display:block;font-size:1.7rem;color:var(--glow);font-family:ui-monospace,monospace}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,.fly *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+  <header>
+    <svg viewBox="0 0 340 170" role="img" aria-label="Une luciole face à une amanite tue-mouches">
+      <defs>
+        <radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient>
+      </defs>
+      <circle cx="170" cy="138" r="26" fill="url(#g)"><animate attributeName="r" values="22;30;22" dur="2.4s" repeatCount="indefinite"/></circle>
+      <circle cx="170" cy="138" r="5" fill="#fff6bd"/>
+      <path d="M170 128 v-26" stroke="#f4e27a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7">
+        <animate attributeName="stroke-dashoffset" values="0;-20" dur="0.5s" repeatCount="indefinite"/></path>
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="-30 0;30 0;-30 0" dur="6s" repeatCount="indefinite"/>
+        <rect x="150" y="48" width="14" height="26" rx="5" fill="#e9dcc3"/>
+        <path d="M128 52 a37 28 0 0 1 74 0 z" fill="#d8312f"/>
+        <circle cx="146" cy="40" r="4" fill="#fff"/><circle cx="165" cy="34" r="5" fill="#fff"/><circle cx="183" cy="42" r="4" fill="#fff"/>
+      </g>
+      <g opacity=".85">
+        <animateTransform attributeName="transform" type="translate" values="30 0;-30 0;30 0" dur="6s" repeatCount="indefinite"/>
+        <rect x="60" y="14" width="10" height="18" rx="4" fill="#e9dcc3"/>
+        <path d="M42 18 a26 20 0 0 1 52 0 z" fill="#d8312f"/>
+        <circle cx="56" cy="8" r="3" fill="#fff"/><circle cx="72" cy="5" r="3" fill="#fff"/>
+      </g>
+    </svg>
+    <h1>Lueur d'Amanite</h1>
+    <p class="promise">Défends la forêt de l'invasion des amanites avec une luciole.</p>
+    <p class="meta">Table ronde BMAD · pour Fifi · 24 décembre 2026</p>
+  </header>
+
+  <h2>La table</h2>
+  <div class="grid">
+    <div class="card"><div class="who"><span class="ico">👩🏼‍🎤</span><div><b>Clio</b><span>Directrice créative</span></div></div>
+      <blockquote>Tout le monde connaît Space Invaders : où est la tordue, la tienne ?</blockquote>
+      <span class="tag">a lancé les champignons</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👨🏼‍💼</span><div><b>John</b><span>Product Manager</span></div></div>
+      <blockquote>Quelle est ta phrase ?</blockquote>
+      <span class="tag">a obtenu la promesse</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👩🏽‍💼</span><div><b>Sofia</b><span>Product Owner</span></div></div>
+      <blockquote>Une tranche minimale jouable d'abord. Tout le reste va dans le backlog que les participants emportent.</blockquote>
+      <span class="tag">a classé les options</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👩🏿‍🎨</span><div><b>Sally</b><span>UX Designer</span></div></div>
+      <blockquote>Un seul pouce : on ne cache pas l'action, et on glisse sans viser.</blockquote>
+      <span class="tag">a défendu le pouce</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👷🏿‍♂️</span><div><b>Winston</b><span>Architecte</span></div></div>
+      <blockquote>Un seul fichier HTML, un canvas, zéro build. Les visuels restent séparés de la logique.</blockquote>
+      <span class="tag">a imposé la pile</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👩🏻‍💻</span><div><b>Amelia</b><span>Développeuse</span></div></div>
+      <blockquote>Chaque détail d'univers est un critère d'acceptation de plus.</blockquote>
+      <span class="tag">a tenu le chrono</span></div>
+
+    <div class="card"><div class="who"><span class="ico">🧪</span><div><b>Murat</b><span>Architecte de tests</span></div></div>
+      <blockquote>Le tactile ment sur l'ordinateur : on teste au téléphone.</blockquote>
+      <span class="tag">a fixé les 400 ms</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👩🏾‍🔬</span><div><b>Mary</b><span>Analyste</span></div></div>
+      <blockquote>Ce ne sont pas des détails de décor : lignes, vitesse, score, vagues.</blockquote>
+      <span class="tag">a gardé les inconnues</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👩🏽‍🏫</span><div><b>Nadia</b><span>Conseillère</span></div></div>
+      <blockquote>Qu'est-ce que tu veux avoir obtenu dans trois mois ? Choisis-en un.</blockquote>
+      <span class="tag">a ouvert la séance</span></div>
+
+    <div class="card"><div class="who"><span class="ico">👨🏾‍🏭</span><div><b>Smithy</b><span>Forgeron d'outils</span></div></div>
+      <blockquote>Regardons ce qui existe déjà avant de construire.</blockquote>
+      <span class="tag">a proposé le journal</span></div>
+  </div>
+
+  <h2>Ce qui a été décidé</h2>
+  <table>
+    <tr><th>Ennemis</th><td><span class="mush">Amanites tue-mouches</span> qui avancent en vague</td></tr>
+    <tr><th>Joueur</th><td>Une luciole qui suit un seul pouce, à l'horizontale</td></tr>
+    <tr><th>Tir</th><td>Automatique, une goutte de lumière toutes les 400 ms</td></tr>
+    <tr><th>Monde</th><td>La forêt après la pluie</td></tr>
+    <tr><th>Défaite</th><td>Une amanite touche la luciole ou franchit la ligne du bas</td></tr>
+    <tr><th>Fin</th><td>« La lueur s'éteint », le score, un gros bouton Rejouer</td></tr>
+  </table>
+
+  <h2>Périmètre</h2>
+  <div class="cols">
+    <div class="card"><b>Tranche minimale</b>
+      <ul><li>Luciole et vague d'amanites</li><li>Tirs, collisions, score</li><li>Game over</li><li>PWA installable</li></ul></div>
+    <div class="card"><b>Options à finir chez soi</b>
+      <ul><li>Boucliers</li><li>Son</li><li>Soucoupe bonus</li></ul></div>
+    <div class="card"><b>Encore à trancher</b>
+      <ul><li>Lignes et vitesse de départ</li><li>Accélération</li><li>Calcul du score</li><li>Une vague ou plusieurs</li></ul></div>
+  </div>
+
+  <h2>Le chrono</h2>
+  <div class="timer">
+    <div><small>Début</small><big>08:39:42</big></div>
+    <div><small>Fin</small><big>08:51:34</big></div>
+    <div><small>Phase 1</small><big>11 min 52</big></div>
+  </div>
+
+  <footer>La lueur s'éteint ici. Prochaine étape : la spécification vérifiable. 🍄</footer>
+</main>
+<script>
+  // pluie et lucioles, décoratives
+  const rain=document.querySelector('.rain');
+  for(let i=0;i<60;i++){
+    const d=document.createElement('i');
+    d.style.left=Math.random()*100+'%';
+    d.style.animationDuration=(1.2+Math.random()*1.6)+'s';
+    d.style.animationDelay=(-Math.random()*3)+'s';
+    d.style.opacity=.2+Math.random()*.5;
+    rain.appendChild(d);
+  }
+  for(let i=0;i<9;i++){
+    const f=document.createElement('div');
+    f.className='fly';
+    f.style.left=Math.random()*95+'%';
+    f.style.top=(20+Math.random()*70)+'%';
+    f.style.animationDuration=(5+Math.random()*6)+'s,'+(2+Math.random()*3)+'s';
+    f.style.animationDelay=(-Math.random()*5)+'s';
+    document.body.appendChild(f);
+  }
+</script>
+</body>
+</html>

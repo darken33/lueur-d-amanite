@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — la spec</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --ok:#7fe0a8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  ul{margin:0;padding-left:1.1em} li{margin:.35em 0}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .hl{color:var(--cap)}
+  /* checklist */
+  .bar{position:sticky;top:0;z-index:5;background:#06121aee;backdrop-filter:blur(6px);padding:10px 0;margin:0 -16px;padding-inline:16px;border-bottom:1px solid #2f6b5444}
+  .bar .t{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:.85rem;color:var(--dim)}
+  .track{height:8px;border-radius:99px;background:#12303f;margin-top:6px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--moss),var(--glow));transition:width .3s}
+  .req{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid #2f6b5433;cursor:pointer}
+  .req:last-child{border-bottom:0}
+  .req input{margin-top:.35em;width:20px;height:20px;accent-color:#f4e27a;flex:none}
+  .req.done{opacity:.6}
+  .req.done .txt{text-decoration:line-through;text-decoration-color:#7fe0a888}
+  .req b{display:block;font-weight:normal}
+  .req small{color:var(--dim)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal;width:34%}
+  .flow{display:flex;flex-direction:column;gap:10px}
+  .beat{display:flex;gap:12px} .beat span.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--moss);display:grid;place-items:center;font-size:.8rem}
+  button{font:inherit;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:6px 14px;cursor:pointer;margin-top:12px}
+  button:hover{border-color:var(--glow)}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,.fly *,svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une luciole tire sur des amanites">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <circle cx="150" cy="124" r="24" fill="url(#g)"><animate attributeName="r" values="20;28;20" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="124" r="5" fill="#fff6bd"/>
+    <path d="M150 114 v-70" stroke="#f4e27a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 8"><animate attributeName="stroke-dashoffset" values="0;-22" dur="0.4s" repeatCount="indefinite"/></path>
+    <g><animateTransform attributeName="transform" type="translate" values="-50 0;50 0;-50 0" dur="7s" repeatCount="indefinite"/>
+      <g transform="translate(80 20)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#d8312f"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+      <g transform="translate(134 20)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#d8312f"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+      <g transform="translate(188 20)"><rect x="12" y="14" width="8" height="14" rx="3" fill="#e9dcc3"/><path d="M0 18a16 12 0 0 1 32 0z" fill="#d8312f"/><circle cx="9" cy="9" r="2.4" fill="#fff"/><circle cx="20" cy="7" r="2.4" fill="#fff"/></g>
+    </g>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">Défends la forêt de l'invasion des amanites avec une luciole.</p>
+  <p class="meta">Spécification · statut final · 22 exigences · 3 histoires</p>
+  <nav>
+    <a href="#contexte">Contexte</a><a href="#parcours">Parcours</a><a href="#exigences">Exigences à cocher</a>
+    <a href="#cas">Cas limites</a><a href="#histoires">Histoires</a><a href="#ouvert">Ouvert</a>
+  </nav>
+</header>
+
+<h2 id="contexte">Contexte</h2>
+<div class="grid">
+  <div class="card"><b>Qui</b><br>Les participants d'un atelier Devoxx France de 3 heures, et Fifi qui le teste. Le jeu sert de support pour comprendre la méthode.</div>
+  <div class="card"><b>Univers</b><br>Forêt après la pluie. Amanites tue-mouches contre une luciole. Les tirs sont des gouttes de lumière.</div>
+  <div class="card"><b>Contrôle</b><br>Un seul pouce, à l'horizontale. Tir automatique toutes les 400 ms.</div>
+  <div class="card"><b>Défaite</b><br>Une amanite touche la luciole ou franchit la ligne du bas. « La lueur s'éteint ».</div>
+  <div class="card"><b>Hors périmètre</b><br>Boucliers, son, soucoupe bonus.</div>
+  <div class="card"><b>Technique</b><br>Un fichier HTML, un canvas, un manifest, un service worker. Pas de build. À tester sur téléphone.</div>
+</div>
+<h3>Invariants</h3>
+<div class="card"><ul>
+  <li><span class="id">INV-1</span> <b>Un seul doigt :</b> le jeu shall se jouer avec un seul doigt, sans bouton de tir.</li>
+  <li><span class="id">INV-2</span> <b>Réglages centralisés :</b> le jeu shall lire toutes les valeurs de réglage depuis un seul bloc de paramètres.</li>
+</ul></div>
+
+<h2 id="parcours">Parcours</h2>
+<div class="grid">
+  <div class="card flow"><b>UJ-1 · Fifi défend la forêt</b>
+    <div class="beat"><span class="n">1</span><span>La partie démarre : 18 amanites, 3 lignes de 6. <span class="id">REQ-05</span></span></div>
+    <div class="beat"><span class="n">2</span><span>Le pouce glisse, la luciole suit et tire seule. <span class="id">REQ-01 · 03 · 04</span></span></div>
+    <div class="beat"><span class="n">3</span><span>Une goutte touche : l'amanite disparaît, le score monte. <span class="id">REQ-09 · 11</span></span></div>
+    <div class="beat"><span class="n">4</span><span>La vague touche un bord, descend, accélère. <span class="id">REQ-07 · 08</span></span></div>
+    <div class="beat"><span class="n">5</span><span>Dernière amanite éliminée : nouvelle vague, score conservé. <span class="id">REQ-13</span></span></div>
+  </div>
+  <div class="card flow"><b>UJ-2 · La lueur s'éteint</b>
+    <div class="beat"><span class="n">1</span><span>Contact ou franchissement de la ligne. <span class="id">REQ-14 · 15</span></span></div>
+    <div class="beat"><span class="n">2</span><span>« La lueur s'éteint », score, bouton Rejouer. <span class="id">REQ-17</span></span></div>
+    <div class="beat"><span class="n">3</span><span>Rejouer : partie neuve, score à 0. <span class="id">REQ-18</span></span></div>
+  </div>
+  <div class="card flow"><b>UJ-3 · Installer le jeu</b>
+    <div class="beat"><span class="n">1</span><span>Ajout à l'écran d'accueil, icône visible. <span class="id">REQ-19</span></span></div>
+    <div class="beat"><span class="n">2</span><span>Lancement avec écran de démarrage, même hors ligne. <span class="id">REQ-20</span></span></div>
+  </div>
+</div>
+
+<h2 id="exigences">Exigences à cocher</h2>
+<div class="bar"><div class="t"><span>Vérifié sur téléphone</span><span id="count">0 / 22</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="card" style="padding:0;margin-top:12px" id="reqs"></div>
+<button id="reset" type="button">Tout décocher</button>
+
+<h2 id="cas">Cas limites</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th>Le doigt sort de l'écran</th><td>La luciole reste à sa dernière position (REQ-01)</td></tr>
+  <tr><th>Contact et ligne dans la même image</th><td>Un seul game over (REQ-16)</td></tr>
+  <tr><th>Délai de pas au minimum (150 ms)</th><td>Il ne descend plus (REQ-08)</td></tr>
+  <tr><th>Une goutte, deux amanites</th><td>Elle élimine la première touchée en montant et disparaît (REQ-09)</td></tr>
+  <tr><th>L'appli passe en arrière-plan</th><td>La partie se met en pause (REQ-21), reprise au toucher (REQ-22)</td></tr>
+  <tr><th>Écran de fin</th><td>Tout est figé ; seul Rejouer répond</td></tr>
+</table></div>
+
+<h2 id="histoires">Histoires</h2>
+<div class="grid">
+  <div class="card"><b>S1 · La luciole défend la forêt</b><br>Mouvement, tir, vague, collisions, score, nouvelles vagues, pause.<br><span class="id">INV-1 · INV-2 · REQ-01 à 13 · REQ-21 · REQ-22</span></div>
+  <div class="card"><b>S2 · La lueur s'éteint</b><br>Défaites, écran de fin, Rejouer.<br><span class="id">REQ-14 à 18</span></div>
+  <div class="card"><b>S3 · Installer le jeu</b><br>PWA installable, lancement hors ligne.<br><span class="id">REQ-19 · REQ-20</span></div>
+</div>
+
+<h2 id="ouvert">Reste ouvert</h2>
+<div class="card"><span class="id">OQ-1</span> <b>Cadence de tir :</b> 400 ms à confirmer sur téléphone (REQ-03). Ça ne bloque rien : c'est un paramètre.</div>
+
+<footer>Chaque case cochée est une preuve faite à la main. 🍄</footer>
+</main>
+
+<script>
+const REQS=[
+ ["Contrôle et tir",[
+  ["REQ-01","Suivi du pouce","WHILE le joueur pose un doigt sur l'écran, la luciole shall se placer à l'abscisse du doigt, bornée aux bords de l'écran."],
+  ["REQ-02","Hauteur fixe","La luciole shall rester à une hauteur fixe."],
+  ["REQ-03","Tir automatique","WHILE une partie est en cours, la luciole shall tirer une goutte toutes les 400 ms."],
+  ["REQ-04","Origine du tir","WHEN la luciole tire, la goutte shall partir du centre de la luciole et monter à la verticale."],
+  ["REQ-10","Goutte perdue","IF une goutte quitte le haut de l'écran, THEN le jeu shall supprimer la goutte."]]],
+ ["Vague d'amanites",[
+  ["REQ-05","Vague initiale","WHEN une partie démarre, le jeu shall afficher 18 amanites en 3 lignes de 6."],
+  ["REQ-06","Pas latéral","WHILE une partie est en cours, la vague shall avancer d'un pas latéral à chaque délai de pas, fixé à 800 ms au départ."],
+  ["REQ-07","Descente","WHEN une amanite touche un bord latéral de l'écran, la vague shall descendre d'une ligne et inverser sa direction."],
+  ["REQ-08","Accélération","WHEN une amanite est éliminée, le jeu shall réduire le délai de pas de 40 ms, jusqu'à un minimum de 150 ms."],
+  ["REQ-13","Nouvelle vague","WHEN la dernière amanite d'une vague est éliminée, le jeu shall afficher une nouvelle vague de 18 amanites, avec un délai de pas de départ réduit de 100 ms par vague (minimum 300 ms), et conserver le score."]]],
+ ["Collisions et score",[
+  ["REQ-09","Élimination","WHEN une goutte touche une amanite, le jeu shall supprimer cette amanite et la goutte. Si une goutte touche deux amanites dans la même image, le jeu shall éliminer seulement la première touchée en montant."],
+  ["REQ-11","Points","WHEN une amanite est éliminée, le jeu shall ajouter 10 points au score pour la ligne du bas, 20 pour la ligne du milieu et 30 pour la ligne du haut."],
+  ["REQ-12","Affichage du score","WHILE une partie est en cours, le jeu shall afficher le score courant."]]],
+ ["Défaite et reprise",[
+  ["REQ-14","Défaite au contact","IF une amanite touche la luciole, THEN le jeu shall terminer la partie."],
+  ["REQ-15","Défaite à la ligne","IF une amanite franchit la ligne du bas, THEN le jeu shall terminer la partie. La ligne est invisible et placée une hauteur d'amanite au-dessus de la luciole."],
+  ["REQ-16","Un seul game over","IF les conditions de REQ-14 et de REQ-15 se produisent dans la même image, THEN le jeu shall afficher un seul écran de fin."],
+  ["REQ-17","Écran de fin","WHEN la partie se termine, le jeu shall afficher le texte « la lueur s'éteint », le score final et un bouton Rejouer."],
+  ["REQ-18","Rejouer","WHEN le joueur appuie sur le bouton Rejouer, le jeu shall démarrer une partie avec le score à 0, la vague initiale et le délai de pas de départ."]]],
+ ["Pause",[
+  ["REQ-21","Pause en arrière-plan","WHEN l'application passe en arrière-plan, le jeu shall mettre la partie en pause."],
+  ["REQ-22","Reprise","WHEN le joueur touche l'écran après une pause, le jeu shall reprendre la partie."]]],
+ ["Installation",[
+  ["REQ-19","PWA installable","Le jeu shall être installable sur l'écran d'accueil d'un téléphone, avec une icône et un écran de démarrage."],
+  ["REQ-20","Lancement hors ligne","WHILE l'appareil est hors ligne, le jeu shall se lancer depuis les fichiers déjà installés."]]]
+];
+const KEY="lueur-spec-checks";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const root=document.getElementById("reqs");
+const boxes=[];
+for(const [group,items] of REQS){
+  const h=document.createElement("div");
+  h.style.cssText="padding:10px 14px;color:var(--dim);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #2f6b5444";
+  h.textContent=group; root.appendChild(h);
+  for(const [id,name,text] of items){
+    const l=document.createElement("label"); l.className="req";
+    const c=document.createElement("input"); c.type="checkbox"; c.dataset.id=id; c.checked=!!saved[id];
+    const d=document.createElement("div"); d.className="txt";
+    const b=document.createElement("b"); const s=document.createElement("span"); s.className="id"; s.textContent=id+" · ";
+    b.append(s,document.createTextNode(name));
+    const sm=document.createElement("small"); sm.textContent=text;
+    d.append(b,sm); l.append(c,d); root.appendChild(l); boxes.push(c);
+    c.addEventListener("change",update);
+  }
+}
+function update(){
+  const n=boxes.filter(b=>b.checked).length, total=boxes.length;
+  document.getElementById("count").textContent=n+" / "+total;
+  document.getElementById("fill").style.width=(100*n/total)+"%";
+  boxes.forEach(b=>b.closest(".req").classList.toggle("done",b.checked));
+  const o={}; boxes.forEach(b=>{if(b.checked)o[b.dataset.id]=1});
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+}
+document.getElementById("reset").onclick=()=>{boxes.forEach(b=>b.checked=false);update()};
+update();
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>

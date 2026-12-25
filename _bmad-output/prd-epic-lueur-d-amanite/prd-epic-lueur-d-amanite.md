@@ -1,0 +1,159 @@
+---
+title: "Lueur d'Amanite"
+template: prd-epic
+label: "Epic PRD"
+version: 1.2.0
+description: "One capability's requirements, with or without a parent PRD: journeys, EARS requirements, rules, measures."
+not_for: "Work with several capabilities, which needs its outcomes and epic map first (`prd`); a hobby project, or an idea to try before committing (`prototype-plan`); a single story, which is a story ticket from Sofia (`bmad-agent-po`); a regulated or contracted baseline (`srs`)."
+agents: [bmad-agent-pm]
+facilitation_order: [context, invariants, journeys-and-flows, rules-edge-cases-and-failure-modes, requirements, instrumentation, seams, product-specifics, changes-to-the-parent, chunky-story-slice-map, open-questions]
+guidance: /home/pbousquet/Workspace/PERSO/devoxx/.agents/skills/bmod-method/doc-templates/guidance-method.md
+rubric: /home/pbousquet/Workspace/PERSO/devoxx/.agents/skills/bmod-method/doc-templates/rubric-planning.md
+status: final
+sources:
+  - ../lueur-d-amanite-brief.md
+created: 2026-12-25
+updated: 2026-12-25
+view: offer
+mode: freeform
+---
+
+# Lueur d'Amanite
+
+## Table of Contents
+
+- [Context](#context)
+- [Invariants](#invariants)
+- [Journeys and flows](#journeys-and-flows)
+- [Requirements](#requirements)
+- [Rules, edge cases and failure modes](#rules-edge-cases-and-failure-modes)
+- [Instrumentation](#instrumentation)
+- [Product specifics](#product-specifics)
+- [Chunky story slice map](#chunky-story-slice-map)
+- [Open questions](#open-questions)
+
+## Context
+
+Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promesse : « Défends la forêt de l'invasion des amanites avec une luciole ».
+
+- **Qui :** les participants d'un atelier Devoxx France de 3 heures, et Fifi qui le teste. Le jeu sert de support pour comprendre la méthode.
+- **Univers :** forêt après la pluie. Ennemis : amanites tue-mouches en vague. Joueur : une luciole. Tirs : gouttes de lumière.
+- **Contrôle :** un seul pouce, déplacement horizontal. Tir automatique, une seule goutte à l'écran : la luciole retire 150 ms après la disparition de la précédente.
+- **Défaite :** une amanite touche la luciole, ou franchit la ligne du bas. Écran de fin : « la lueur s'éteint », score, bouton Rejouer.
+- **Hors périmètre (options) :** boucliers, son, soucoupe bonus, script de test automatique.
+- **Stakes :** loisir et atelier. Les valeurs de réglage sont des points de départ, à ajuster sur téléphone.
+
+## Invariants
+
+- **INV-1 — Un seul doigt :** Le jeu shall se jouer avec un seul doigt, sans bouton de tir.
+- **INV-2 — Réglages centralisés :** Le jeu shall lire toutes les valeurs de réglage (délai entre deux tirs, vitesse de la goutte, délais de pas, points, tailles de vague) depuis un seul bloc de paramètres.
+
+## Journeys and flows
+
+**UJ-1 — Fifi défend la forêt.** Fifi ouvre Lueur d'Amanite sur son téléphone.
+1. Elle lance une partie. Le jeu affiche 18 amanites en 3 lignes de 6 et la luciole en bas (REQ-05).
+2. Elle pose le pouce et le glisse. La luciole suit son doigt à l'horizontale et tire seule (REQ-01, REQ-03, REQ-04).
+3. Une goutte touche une amanite. L'amanite disparaît et le score monte de 10, 20 ou 30 points selon sa ligne (REQ-09, REQ-11).
+4. La vague touche un bord, descend d'une ligne et repart dans l'autre sens. Chaque amanite éliminée accélère la vague (REQ-07, REQ-08).
+5. Elle élimine la dernière amanite. Une nouvelle vague apparaît, un peu plus rapide, et le score est conservé (REQ-13).
+
+**UJ-2 — La lueur s'éteint.** Une amanite touche la luciole ou franchit la ligne du bas (REQ-14, REQ-15).
+1. Le jeu affiche « la lueur s'éteint », le score final et un gros bouton Rejouer (REQ-17).
+2. Fifi appuie sur Rejouer. Une partie neuve commence avec le score à 0 (REQ-18).
+
+**UJ-3 — Installer le jeu.** Fifi ouvre la page dans le navigateur de son téléphone et l'ajoute à l'écran d'accueil. L'icône apparaît, le jeu se lance avec un écran de démarrage (REQ-19, REQ-20).
+
+## Requirements
+
+### Contrôle et tir
+- **REQ-01 — Mouvement relatif :** WHILE le joueur glisse un doigt sur l'écran, la luciole shall se déplacer à l'horizontale du même écart que le doigt depuis le point de départ du toucher, bornée aux bords de l'écran.
+- **REQ-02 — Hauteur fixe :** La luciole shall rester à une hauteur fixe.
+- **REQ-03 — Tir automatique :** WHILE une partie est en cours et qu'aucune goutte n'est à l'écran, la luciole shall tirer une goutte 150 ms après la disparition de la goutte précédente, ou 150 ms après le début de la partie pour la première. Une goutte disparaît quand elle touche une amanite (REQ-09) ou quand elle quitte le haut de l'écran (REQ-10).
+- **REQ-04 — Origine du tir :** WHEN la luciole tire, la goutte shall partir du centre de la luciole et monter à la verticale.
+- **REQ-28 — Une seule goutte :** WHILE une goutte est à l'écran, la luciole shall ne pas tirer.
+- **REQ-10 — Goutte perdue :** IF une goutte quitte le haut de l'écran, THEN le jeu shall supprimer la goutte.
+
+### Vague d'amanites
+- **REQ-05 — Vague initiale :** WHEN une partie démarre, le jeu shall afficher 18 amanites en 3 lignes de 6.
+- **REQ-06 — Pas latéral :** WHILE une partie est en cours, la vague shall avancer d'un pas latéral à chaque délai de pas, fixé à 500 ms au départ.
+- **REQ-07 — Descente :** WHEN une amanite touche un bord latéral de l'écran, la vague shall descendre d'une ligne et inverser sa direction.
+- **REQ-08 — Accélération :** WHEN une amanite est éliminée, le jeu shall réduire le délai de pas de 40 ms, jusqu'à un minimum de 150 ms.
+- **REQ-13 — Nouvelle vague :** WHEN la dernière amanite d'une vague est éliminée, le jeu shall afficher une nouvelle vague de 18 amanites, avec un délai de pas de départ réduit de 100 ms par vague (minimum 300 ms), et conserver le score.
+
+### Collisions et score
+- **REQ-09 — Élimination :** WHEN une goutte touche une amanite, le jeu shall supprimer cette amanite et la goutte. Si une goutte touche deux amanites dans la même image, le jeu shall éliminer seulement la première touchée en montant.
+- **REQ-11 — Points :** WHEN une amanite est éliminée, le jeu shall ajouter 10 points au score pour la ligne du bas, 20 points pour la ligne du milieu et 30 points pour la ligne du haut.
+- **REQ-12 — Affichage du score :** WHILE une partie est en cours, le jeu shall afficher le score courant, en petit, en haut à gauche de l'écran.
+
+### Défaite et reprise
+- **REQ-14 — Défaite au contact :** IF une amanite touche la luciole, THEN le jeu shall terminer la partie.
+- **REQ-15 — Défaite à la ligne :** IF une amanite franchit la ligne du bas, THEN le jeu shall terminer la partie. La ligne est invisible et placée une hauteur d'amanite au-dessus de la luciole.
+- **REQ-16 — Un seul game over :** IF les conditions de REQ-14 et de REQ-15 se produisent dans la même image, THEN le jeu shall afficher un seul écran de fin.
+- **REQ-17 — Écran de fin :** WHEN la partie se termine, le jeu shall afficher le texte « la lueur s'éteint », le score final et un bouton Rejouer.
+- **REQ-18 — Rejouer :** WHEN le joueur appuie sur le bouton Rejouer, le jeu shall démarrer une partie avec le score à 0, la vague initiale et le délai de pas de départ.
+
+### Écrans et affichage
+- **REQ-23 — Portrait :** Le jeu shall s'afficher en portrait, avec une zone de jeu au format 9 sur 16.
+- **REQ-24 — Pas de défilement :** WHILE une partie est en cours, le jeu shall empêcher les gestes du joueur de faire défiler la page.
+- **REQ-25 — Écran de démarrage :** WHEN le jeu se lance, le jeu shall afficher un écran de démarrage avec le titre « Lueur d'Amanite » et démarrer la partie au premier toucher.
+- **REQ-26 — Couleur par ligne :** Le jeu shall afficher les amanites de chaque ligne dans une couleur différente.
+- **REQ-27 — Mode debug :** WHERE le mode debug est activé dans le bloc de paramètres, le jeu shall afficher le numéro de version et le nombre d'images par seconde.
+
+### Pause
+- **REQ-21 — Pause en arrière-plan :** WHEN l'application passe en arrière-plan, le jeu shall mettre la partie en pause.
+- **REQ-22 — Reprise :** WHEN le joueur touche l'écran après une pause, le jeu shall reprendre la partie.
+
+### Installation
+- **REQ-19 — PWA installable :** Le jeu shall être installable sur l'écran d'accueil d'un téléphone, avec une icône et un écran de démarrage.
+- **REQ-20 — Lancement hors ligne :** WHILE l'appareil est hors ligne, le jeu shall se lancer depuis les fichiers déjà installés.
+
+## Rules, edge cases and failure modes
+
+| Cas | Comportement |
+|---|---|
+| Le doigt sort de l'écran | La luciole reste à sa dernière position (REQ-01) |
+| Contact et franchissement de la ligne dans la même image | Un seul game over (REQ-16) |
+| La vague atteint le minimum de délai (150 ms) | Le délai ne descend plus (REQ-08) |
+| Une goutte touche deux amanites dans la même image | La goutte élimine la première touchée en montant et disparaît (REQ-09) |
+| L'appli passe en arrière-plan | La partie se met en pause (REQ-21) |
+| Pendant l'écran de fin | Les amanites et la luciole ne bougent plus ; seul Rejouer répond |
+
+## Instrumentation
+
+Aucun objectif chiffré en production. La vérification se fait à la main sur un téléphone, avec la liste des REQ ci-dessus. Le temps de chaque phase de l'atelier est noté dans [chrono.md](../../chrono.md).
+
+## Product specifics
+
+### Produit grand public (ton et plateforme)
+- **Ton :** doux et poétique (une lueur, une forêt humide). Fond bleu-vert très sombre, chapeaux rouges à points blancs, gouttes de lumière jaune.
+- **Plateforme :** navigateur mobile, en portrait, sur un seul fichier HTML avec un canvas, un manifest et un service worker, sans étape de build.
+- **Visuels :** formes dessinées en code sur le canvas, sans fichiers d'images. Formes et couleurs vivent dans le bloc de paramètres (INV-2), pour changer d'univers sans tout réécrire. Les amanites ont une couleur par ligne.
+- **Boucle de jeu :** pas fixe à 60 images par seconde, avec les délais mesurés en vraies millisecondes. Les positions s'expriment en pourcentages de la zone de jeu.
+- **Hors ligne :** le service worker met en cache tous les fichiers du jeu à la première visite et sert le cache d'abord. Le nom du cache porte un numéro de version.
+- **Icône :** un point lumineux jaune (la luciole) sur fond bleu-vert très sombre, lisible en petit. L'écran de démarrage a un fond uni avec le titre.
+- **Goutte :** vitesse de 560 unités par seconde, une seule à l'écran.
+- **Tests :** à la main sur le téléphone de Fifi, avec le mode debug. L'état du jeu doit être lisible depuis un script. Un script de test automatique est une option du backlog.
+- **Test :** sur un vrai téléphone, pas seulement sur ordinateur.
+
+## Chunky story slice map
+
+| Histoire | Résultat | Parcours |
+|---|---|---|
+| **S1 — La luciole défend la forêt** | Une partie jouable : mouvement, tir, vague, collisions, score, nouvelles vagues | UJ-1 |
+| **S2 — La lueur s'éteint** | Conditions de défaite, écran de fin, Rejouer | UJ-2 |
+| **S3 — Installer le jeu** | Le jeu s'installe sur le téléphone et se lance avec son icône | UJ-3 |
+
+**Matrice de couverture à 100 %**
+
+| Exigence | Histoire |
+|---|---|
+| INV-1, INV-2 | S1 |
+| REQ-01 à REQ-13, REQ-21 à REQ-28 | S1 |
+| REQ-14 à REQ-18 | S2 |
+| REQ-19, REQ-20 | S3 |
+
+Aucune exigence n'est sans histoire.
+
+## Open questions
+
+- **OQ-1 — Cadence de tir :** elle dépend maintenant de la goutte (une seule à l'écran, délai de 150 ms, vitesse de 560 unités par seconde), après un test navigateur où une luciole immobile gagnait avec un tir à cadence fixe. À confirmer sur téléphone. Propriétaire : Fifi. Nécessaire avant la revue. Touche REQ-03. Ne bloque pas : c'est un paramètre (INV-2).

@@ -1,0 +1,7 @@
+.bmad-loop/runs/
+.bmad-loop/cache/
+.bmad-loop/policy.toml
+_bmad/render/
+
+# configuration propre à la machine (chemins absolus)
+.claude/settings.json
