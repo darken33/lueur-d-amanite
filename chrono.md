@@ -10,7 +10,7 @@ Déclencheurs : dire « début <phase> » ou « fin <phase> » ; l'heure est not
 | 2b. Table ronde archi / UX / tests | 08:12:10 | 08:14:47 | 2 min 37 s | | | | |
 | 3. Cycle structuré : code | 08:18:14 | 09:13:09 | 54 min 55 s | | | | |
 | 4. Revue de code (si le temps) | 09:35:49 | 09:48:39 | 12 min 50 s | | | | |
-| 5. Anti-consensus (si le temps) | | | | | | |
+| 5. Anti-consensus (si le temps) | 09:56:00 | 10:10:59 | 14 min 59 s | | | | |
 
 ## Journal
 - 08:39:42 — début party mode
@@ -23,3 +23,5 @@ Déclencheurs : dire « début <phase> » ou « fin <phase> » ; l'heure est not
 - 09:13:09 — fin code (54 min 55 s), testé et validé sur téléphone
 - 09:35:49 — début revue de code
 - 09:48:39 — fin revue de code (12 min 50 s), 2 défauts corrigés (0.1.3), 7 points restants
+- 09:56:00 — début anti-consensus
+- 10:10:59 — fin anti-consensus (14 min 59 s), 9 questions ouvertes notées

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — l'anti-consensus</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff; --warn:#e8902a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)} .t-mid{background:var(--warn)}
+  .quote{font-style:italic;color:#cfe5df;margin:.4em 0 0}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:4px 14px;cursor:pointer}
+  .filters button.on{background:var(--glow);color:var(--bg);border-color:var(--glow)}
+  .find{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .find summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;list-style:none}
+  .find summary::-webkit-details-marker{display:none}
+  .find summary b{flex:1;font-weight:normal}
+  .find summary::after{content:"+";color:var(--dim);font-size:1.2rem}
+  .find[open] summary::after{content:"–"}
+  .find .body{padding:0 16px 14px;border-top:1px solid #2f6b5444}
+  .find .body p{margin:.7em 0 0}
+  .find .body span.k{color:var(--glow);font-family:ui-monospace,monospace;font-size:.8rem;display:block;margin-bottom:2px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une amanite qui hoche la tête de gauche à droite">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <circle cx="150" cy="128" r="20" fill="url(#g)"><animate attributeName="r" values="16;24;16" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="128" r="5" fill="#fff6bd"/>
+    <g><animateTransform attributeName="transform" type="rotate" values="-8 150 100;8 150 100;-8 150 100" dur="2.2s" repeatCount="indefinite"/>
+      <rect x="140" y="52" width="20" height="46" rx="7" fill="#e9dcc3"/>
+      <path d="M104 58a46 38 0 0 1 92 0z" fill="#d8312f"/>
+      <circle cx="128" cy="36" r="6" fill="#fff"/><circle cx="150" cy="26" r="7" fill="#fff"/><circle cx="173" cy="38" r="5.5" fill="#fff"/>
+      <circle cx="141" cy="76" r="3" fill="#06121a"/><circle cx="159" cy="76" r="3" fill="#06121a"/>
+      <path d="M142 86q8 -5 16 0" stroke="#06121a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">L'anti-consensus : ce qui a résisté, ce qui reste ouvert.</p>
+  <p class="meta">Version 5 · 14 min 59 s · aucune décision prise par la salle</p>
+  <nav>
+    <a href="#equipe">L'équipe</a><a href="#defis">Les défis</a><a href="#ouvert">Les questions ouvertes</a>
+    <a href="#lecons">Les leçons</a><a href="#chrono">Chrono</a>
+  </nav>
+</header>
+
+<h2>Le parcours</h2>
+<div class="card"><div class="tl">
+  <div class="step"><b>1 · Party mode · 2 · Spec · 2b · Table ronde</b><small>22 min 49 s</small></div>
+  <div class="step"><b>3 · Le code</b><small>54 min 55 s</small></div>
+  <div class="step"><b>4 · La revue de code</b><small>12 min 50 s</small></div>
+  <div class="step now"><b>5 · L'anti-consensus</b><small>14 min 59 s · de 09:56:00 à 10:10:59</small><br>Quatre voix dont le seul but est de contrarier.</div>
+</div></div>
+<div class="stat" style="margin-top:14px">
+  <div><big>6</big><small>choix challengés</small></div>
+  <div><big>9</big><small>questions ouvertes</small></div>
+  <div><big>0</big><small>vote, 0 consensus déclaré</small></div>
+  <div><big>1 h 45</big><small>de l'idée à la fin</small></div>
+</div>
+
+<h2 id="equipe">L'équipe qui dit non</h2>
+<div class="grid">
+  <div class="card"><div class="who"><span class="ico">🃏</span><div><b>Wildcard</b><span>Générateur d'options</span></div></div>
+    <p class="quote">« Les trois attaquent la cause, pas les chiffres. Et je lâche la trois, elle est bizarre. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🧑🏽‍⚖️</span><div><b>Level</b><span>Vérificatrice des affirmations</span></div></div>
+    <p class="quote">« Les 1 h 30 sont ta durée, avec toi qui décides en quelques secondes. Rien ne dit que 3 heures suffisent à quelqu'un qui découvre la méthode. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🙅🏼</span><div><b>Killjoy</b><span>Coupe-boucle</span></div></div>
+    <p class="quote">« Ça tourne autour du jeu depuis deux tours. Le vrai sujet de ce dossier, c'est ton atelier. »</p></div>
+  <div class="card"><div class="who"><span class="ico">🤨</span><div><b>Splinter</b><span>Contradicteur</span></div></div>
+    <p class="quote">« Quand rien ne résiste, c'est qu'on n'a pas encore posé la bonne question. »</p></div>
+</div>
+
+<h2 id="defis">Les défis, et ce que Fifi a répondu</h2>
+<div class="filters" id="filters">
+  <button class="on" data-f="all">Tous (6)</button>
+  <button data-f="ans">Avec réponse de Fifi (3)</button>
+  <button data-f="open">Sans réponse (3)</button>
+</div>
+<div id="list"></div>
+
+<h2 id="ouvert">Les questions ouvertes</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th>#</th><th>Question</th><th>Posée par</th></tr>
+  <tr><td class="id">1</td><td>Aucun joueur humain autre que Fifi n'a testé le jeu</td><td>Level</td></tr>
+  <tr><td class="id">2</td><td>Le trou de la position x=80 : régler des chiffres ou changer la règle</td><td>Wildcard</td></tr>
+  <tr><td class="id">3</td><td>Que donne « une seule goutte » pour un débutant ?</td><td>Splinter</td></tr>
+  <tr><td class="id">4</td><td>Temps réel d'un participant pour le cycle complet</td><td>Killjoy, Level</td></tr>
+  <tr><td class="id">5</td><td>Temps d'installation, absent du chrono</td><td>Level</td></tr>
+  <tr><td class="id">6</td><td>Créer un dépôt propre, sans le jeu terminé</td><td>Splinter</td></tr>
+  <tr><td class="id">7</td><td>Mettre les tests automatiques dans le dépôt</td><td>Splinter</td></tr>
+  <tr><td class="id">8</td><td>Ajouter une phase de relecture de la spec avant le code</td><td>Wildcard, Splinter</td></tr>
+  <tr><td class="id">9</td><td>Que doit vérifier le participant de ses propres yeux, que ni la spec ni les tests ne verront à sa place ?</td><td>Killjoy</td></tr>
+</table></div>
+<p style="color:var(--dim)">La question 9 n'a pas reçu de réponse pendant la séance.</p>
+
+<h2 id="lecons">Ce que la séance a montré</h2>
+<div class="grid">
+  <div class="card"><b>Un accord facile n'a besoin d'aucune preuve</b><br>« L'atelier tient en 3 heures » était admis par tous jusqu'à ce que Splinter demande ce qui le prouvait.</div>
+  <div class="card"><b>Un désaccord peut être une phrase mal comprise</b><br>Splinter avait lu « plus de revue humaine ». Fifi parlait d'une revue qui se déplace vers la spec, les tests et les essais à la main.</div>
+  <div class="card"><b>La salle ne décide de rien</b><br>Les seules décisions sont celles de Fifi : un dépôt prêt à l'emploi, et la place de la spec et des essais à la main dans la revue humaine.</div>
+</div>
+
+<h2 id="chrono">Chrono de l'atelier</h2>
+<div class="chart"><svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Durée de chaque phase de l'atelier"></svg>
+  <div class="legend"><span><i style="background:#f4e27a"></i>Phases terminées</span><span><i style="background:#7fe0a8"></i>L'anti-consensus</span></div></div>
+<div class="stat" style="margin-top:14px">
+  <div><big>1 h 45 min</big><small>total mesuré</small></div>
+  <div><big>14:59</big><small>l'anti-consensus</small></div>
+  <div><big>?</big><small>installation : jamais chronométrée</small></div>
+</div>
+
+<footer>Ce qui n'a pas été contesté mérite d'être contesté la prochaine fois. 🍄</footer>
+</main>
+
+<script>
+const D=[
+ {t:"La preuve que le jeu est bon",s:"open",who:"Level",w:"Testé sur une machine simulée et sur un seul téléphone récent, avec une luciole immobile et un joueur parfait simulé. Aucun joueur moyen. On ne sait pas si c'est trop dur, trop facile ou amusant.",a:"Pas de réponse pendant la séance."},
+ {t:"Régler des chiffres, ou changer la règle",s:"open",who:"Wildcard",w:"On a réglé des chiffres, et une position gagne encore. Trois pistes contre la cause : des spores tirées par les amanites, une vague qui avance en continu sans pas, un coup de vent (abandonnée).",a:"Proposé, non décidé. Level : la vague continue attaque bien la cause (le vide vient du pas de 12), les spores rendent le jeu plus dur, pas forcément meilleur."},
+ {t:"La règle « une seule goutte »",s:"open",who:"Splinter",w:"Adoptée parce que Fifi se souvenait de l'original. Personne n'a demandé ce qu'elle donne à un débutant qui rate trois tirs et regarde la luciole ne plus tirer.",a:"Pas de réponse pendant la séance."},
+ {t:"L'atelier tient-il en 3 heures ?",s:"ans",who:"Killjoy, Level",w:"La spec de 28 exigences a été écrite en 8 minutes avec un PM qui connaissait déjà les réponses. Les 1 h 30 sont la durée de Fifi. Aucune donnée sur le temps d'un participant.",a:"Fifi : le premier code jouable est arrivé à 8 h 24 pour une phase démarrée à 8 h 18. Le reste, c'est de la mise au point, et d'autres options auraient été possibles. L'objectif principal est de comprendre la méthode. Elle serait très heureuse si chacun repartait avec un jeu différent. Splinter : ces six minutes reposent sur une spec déjà écrite."},
+ {t:"L'installation n'est dans aucun chrono",s:"ans",who:"Level, Splinter",w:"Avant le premier « début party mode », il a fallu installer BMAD et configurer les modules. Chez un participant, c'est son ordinateur, son réseau, son compte. Si dix personnes sur quarante n'y arrivent pas, que fait-on à la minute 20 ?",a:"Fifi : on peut proposer un dépôt avec tout installé. Splinter : le dépôt actuel contient déjà le jeu terminé, il faut un dépôt propre. Wildcard : binôme pour ceux dont ça ne marche pas."},
+ {t:"« On ne vérifiera plus le code, seulement la spec et les tests »",s:"ans",who:"Splinter, Level",w:"La spec disait 400 ms et le code faisait 400 ms : le jeu était mauvais. Le plantage du bouton passait tous les tests, et ces tests ont été écrits par l'agent qui avait écrit le code. Les 27 contrôles ne sont pas dans le dépôt.",a:"Fifi : la revue humaine vérifie que la spec est correcte, les tests automatiques, et fait ses propres essais à la main. C'est ce qui s'est passé. Level : pas pour la spec, qui n'a eu que trois confirmations et un contrôle rapide, et REQ-14 est passée à travers. Wildcard : une phase de relecture de la spec avant le code. Splinter retire sa critique."}
+];
+const ST={open:["sans réponse","t-mid"],ans:["Fifi a répondu","t-new"]};
+const list=document.getElementById("list");
+function draw(f){
+  list.innerHTML="";
+  D.filter(x=>f==="all"||x.s===f).forEach(x=>{
+    const d=document.createElement("details"); d.className="find";
+    const s=document.createElement("summary");
+    const b=document.createElement("b"); b.textContent=x.t;
+    const tg=document.createElement("span"); tg.className="tag "+ST[x.s][1]; tg.textContent=ST[x.s][0];
+    s.append(b,tg); d.append(s);
+    const bd=document.createElement("div"); bd.className="body";
+    [["Constat ("+x.who+")",x.w],["Réponse",x.a]].forEach(([k,v])=>{
+      const p=document.createElement("p"); const sp=document.createElement("span"); sp.className="k"; sp.textContent=k;
+      p.append(sp,document.createTextNode(v)); bd.append(p);
+    });
+    d.append(bd); list.append(d);
+  });
+}
+draw("all");
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  draw(b.dataset.f);
+});
+const PH=[["Party mode",11.87],["Spec",8.33],["Table ronde",2.62],["Code",54.92],["Revue",12.83],["Anti-consensus",14.98]];
+const svg=document.getElementById("chart"), NS="http://www.w3.org/2000/svg";
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e}
+const L=130,R=70,T=10,rowH=40,max=60,w=640-L-R;
+PH.forEach(([n,m],i)=>{
+  const y=T+i*rowH, bw=w*m/max, last=i===PH.length-1;
+  el("text",{x:L-10,y:y+23,"text-anchor":"end",fill:"#e6f2ee","font-size":13},n);
+  el("rect",{x:L,y:y+6,width:bw,height:25,rx:5,fill:last?"#7fe0a8":"#f4e27a","fill-opacity":last?".95":".8"});
+  const mm=Math.floor(m), ss=Math.round((m-mm)*60);
+  el("text",{x:L+bw+8,y:y+24,fill:"#8fb0a8","font-size":12},mm+" min "+String(ss).padStart(2,"0")+" s");
+});
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>
