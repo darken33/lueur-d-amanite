@@ -1,5 +1,5 @@
 // Cache d'abord (REQ-20). Le numéro de version suit CONFIG.version dans index.html.
-const CACHE = 'lueur-amanite-v0.1.2';
+const CACHE = 'lueur-amanite-v0.1.3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

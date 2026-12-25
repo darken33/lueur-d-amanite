@@ -4,7 +4,7 @@ ticket: ""
 source: "_bmad-output/prd-epic-lueur-d-amanite/prd-epic-lueur-d-amanite.md"
 status: built
 interactive: true
-review: "none (revue de code prévue en phase 4)"
+review: "informelle, Code Review Crew (phase 4)"
 baseline_revision: "NO_VCS"
 ---
 
@@ -80,4 +80,26 @@ Dans l'original, une seule goutte est à l'écran. La luciole retire quand la go
 
 ## Review
 
-Review: none. La revue de code est la phase 4 de l'atelier.
+Revue de code par la Code Review Crew (party mode), phase 4. Lecture du code par les relecteurs, sans sous-agents indépendants. Niveau : informel.
+
+**Corrigé (version 0.1.3)**
+
+| Constat | Cause | Preuve avant / après |
+|---|---|---|
+| Écran de fin figé, impossible de rejouer sur un navigateur sans `roundRect` (iOS 15 et avant) | `ctx.roundRect` absent, et la boucle ne planifiait l'image suivante qu'après le dessin | Avant : la vague ne bouge plus après Rejouer. Après : elle avance. Bouton dessiné par `pill()`, vérifié sur capture |
+| Une seule erreur de dessin tuait le jeu pour de bon | `requestAnimationFrame` appelé en dernier, aucune protection | Avant : le jeu reste figé après une erreur injectée. Après : il continue |
+
+Le Samsung S24 de Fifi gère `roundRect` : le plantage n'aurait pas été visible sur son téléphone. Il est visible sur d'autres.
+
+**Constatés, non corrigés (décision de Fifi)**
+
+- REQ-14 (défaite au contact) ne se déclenche jamais seule : la ligne de REQ-15 est une hauteur d'amanite au-dessus de la luciole, donc franchie avant. Elle ne joue que dans le cas simultané de REQ-16. Règle de la spec que le jeu ne peut pas vivre seule.
+- La version est écrite en trois endroits (jeu, nom du cache, et ce fichier) à garder synchronisés à la main.
+- Des positions d'écran, la taille du bouton et les textes sont dans le dessin, hors du bloc `CONFIG` (INV-2).
+- Un second doigt posé pendant la partie reprend la main sur la luciole.
+- En paysage, le jeu rétrécit au lieu de rester en portrait (REQ-23).
+- Spec : deux lignes « Tests » et « Test » en doublon dans « Product specifics ».
+- Service worker en cache d'abord : une version cassée reste sur les téléphones jusqu'à la mise à jour du cache. Pas de politique de contenu sur la page.
+- Sécurité : aucune entrée externe, aucun réseau, aucune dépendance. Rien d'exploitable.
+
+**Couverture :** pas d'exécution de revue indépendante. Cas toujours sans test dédié : une goutte touchant deux amanites, contact et ligne dans la même image.

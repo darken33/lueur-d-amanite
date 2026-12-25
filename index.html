@@ -28,7 +28,7 @@
    (format 9 sur 16, REQ-23) ; l'écran s'y adapte par homothétie.
    ============================================================ */
 const CONFIG = {
-  version: '0.1.2',          // doit rester identique au nom du cache dans sw.js
+  version: '0.1.3',          // doit rester identique au nom du cache dans sw.js
   debug: false,              // REQ-27 : version + images par seconde
   world: { width: 360, height: 640 },
   fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
@@ -281,6 +281,17 @@ function text(str, x, y, size, color, align = 'center') {
   ctx.fillText(str, x, y);
 }
 
+// Rectangle aux bouts ronds, sans roundRect (absent des navigateurs avant 2022, ex. iOS 15)
+function pill(x, y, w, h) {
+  const r = h / 2;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+  ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(x + r, y + h);
+  ctx.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 3 / 2);
+  ctx.closePath();
+}
+
 function drawOverlay(title, sub) {
   ctx.fillStyle = 'rgba(6,18,26,0.7)'; ctx.fillRect(0, 0, W, H);
   text(title, W / 2, 250, 30, CONFIG.colors.glow);
@@ -308,7 +319,7 @@ function render(t) {
     if (game.mode === 'over') {                                   // REQ-17
       drawOverlay(tx.over, 'score ' + game.score);
       ctx.fillStyle = c.glow;
-      ctx.beginPath(); ctx.roundRect(BUTTON.x, BUTTON.y, BUTTON.w, BUTTON.h, 32); ctx.fill();
+      pill(BUTTON.x, BUTTON.y, BUTTON.w, BUTTON.h); ctx.fill();
       text(tx.replay, W / 2, BUTTON.y + 41, 24, c.bgBottom);
     }
   }
@@ -318,15 +329,19 @@ function render(t) {
 /* ------------------------------- boucle ------------------------------ */
 let last = 0, acc = 0;
 function frame(now) {
+  requestAnimationFrame(frame);   // planifié d'abord : une erreur dans une image ne tue pas la boucle
   const dt = Math.min(now - last, 250); last = now;
   if (now - fpsStart >= 1000) { fps = fpsCount; fpsCount = 0; fpsStart = now; }
   fpsCount++;
-  if (game.mode === 'playing') {
-    acc += dt;
-    for (let n = 0; acc >= STEP_MS && n < 10; n++) { update(STEP_MS); acc -= STEP_MS; }
-  } else acc = 0;
-  render(now);
-  requestAnimationFrame(frame);
+  try {
+    if (game.mode === 'playing') {
+      acc += dt;
+      for (let n = 0; acc >= STEP_MS && n < 10; n++) { update(STEP_MS); acc -= STEP_MS; }
+    } else acc = 0;
+    render(now);
+  } catch (err) {
+    console.error('image ignorée :', err);
+  }
 }
 
 /* ------------------ état lisible depuis un script (tests) ----------------- */
