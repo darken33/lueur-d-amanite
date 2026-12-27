@@ -34,8 +34,8 @@ Séance de l'Anti-Consensus Club (Wildcard, Level, Killjoy, Splinter) sur les ch
 
 **Réponse de Fifi.**
 - Le premier code jouable est arrivé à 8 h 24, alors que la phase avait démarré à 8 h 18. Level confirme : les fichiers du jeu datent de 08:20.
-- La phase de code a duré presque une heure parce qu'il y a eu beaucoup de tests et de mise au point. On aurait pu choisir d'autres options, et c'est ce qu'elle attend des participants.
-- L'objectif principal est de comprendre la méthode. Elle serait très heureuse si chacun repartait avec un jeu différent.
+- La phase de code a duré presque une heure parce qu'il y a eu beaucoup de tests et de mise au point. On aurait pu choisir d'autres options, et c'est ce qu'il attend des participants.
+- L'objectif principal est de comprendre la méthode. Il serait très heureux si chacun repartait avec un jeu différent.
 
 **Réserve (Splinter).** Les six minutes reposent sur une spec déjà écrite. Un participant qui part de zéro n'a pas ça.
 
