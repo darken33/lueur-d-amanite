@@ -1,6 +1,6 @@
 // Cache d'abord (REQ-20). Le numéro de version suit CONFIG.version dans index.html.
-const PREFIX = 'lueur-amanite-';   // propre à cette version du site (main) : develop utilise un autre préfixe
-const CACHE = PREFIX + 'v0.1.4';
+const PREFIX = 'lueur-develop-';   // propre à cette version du site (develop) : main utilise « lueur-amanite- »
+const CACHE = PREFIX + 'v0.2.0-dev.1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
