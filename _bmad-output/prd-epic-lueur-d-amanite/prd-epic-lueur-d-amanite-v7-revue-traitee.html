@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — la revue, point par point</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff; --warn:#e8902a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)} .t-mid{background:var(--warn)}
+  .quote{font-style:italic;color:#cfe5df;margin:.4em 0 0}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:4px 14px;cursor:pointer}
+  .filters button.on{background:var(--glow);color:var(--bg);border-color:var(--glow)}
+  .find{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .find summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;list-style:none}
+  .find summary::-webkit-details-marker{display:none}
+  .find summary b{flex:1;font-weight:normal}
+  .find summary::after{content:"+";color:var(--dim);font-size:1.2rem}
+  .find[open] summary::after{content:"–"}
+  .find .body{padding:0 16px 14px;border-top:1px solid #2f6b5444}
+  .find .body p{margin:.7em 0 0}
+  .find .body span.k{color:var(--glow);font-family:ui-monospace,monospace;font-size:.8rem;display:block;margin-bottom:2px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+
+  .tl .step small{display:block;margin-bottom:2px}
+  .pill{display:inline-block;font-family:ui-monospace,monospace;font-size:.78rem;border:1px solid #2f6b54;border-radius:8px;padding:2px 10px;color:var(--glow);margin:2px 4px 2px 0}
+  .done td:first-child{color:var(--new)} .todo td:first-child{color:var(--warn)}
+  .url{font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all}
+  .twin{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.twin{grid-template-columns:1fr}}
+  .twin .card b{color:var(--glow)}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une liste de points qui se cochent un à un">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <circle cx="150" cy="75" r="40" fill="url(#g)"><animate attributeName="r" values="30;46;30" dur="2.6s" repeatCount="indefinite"/></circle>
+    <g fill="none" stroke="#7fe0a8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M118 78 L142 102 L186 52" stroke-dasharray="130" stroke-dashoffset="130"><animate attributeName="stroke-dashoffset" values="130;0;0;130" keyTimes="0;.35;.85;1" dur="5s" repeatCount="indefinite"/></path>
+    </g>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">Tous les points de la revue sont traités.</p>
+  <p class="meta">Version 7 · develop 0.2.0-dev.7 · 27 décembre 2026 · pas chronométrée</p>
+  <nav><a href="#points">Les quatre points</a><a href="#bilan">Bilan de la revue</a><a href="#tests">Les preuves</a><a href="#reste">Ce qui reste</a></nav>
+</header>
+
+<h2>La méthode, répétée quatre fois</h2>
+<div class="card"><div class="tl">
+  <div class="step"><b>1 · La spec d'abord</b><small>nouvelle exigence ou règle retirée</small>Aucune ligne de code avant que la règle soit écrite.</div>
+  <div class="step"><b>2 · Un test qui doit échouer</b><small>sur le code d'avant</small>Pour prouver que le bug existe, et que le test le voit.</div>
+  <div class="step"><b>3 · Le code</b><small>le plus petit changement possible</small>Un numéro de version de plus, vérifié par le script de contrôle.</div>
+  <div class="step now"><b>4 · Toute la régression</b><small>à chaque fois</small>Les tests précédents ne doivent rien perdre.</div>
+</div></div>
+
+<h2 id="points">Les quatre points de cette séance</h2>
+<div class="grid"><div class="card"><b><span class="id">n° 4</span> · le second doigt</b><p class="quote">« Un deuxième doigt posé ne vole plus la luciole. »</p><p><span class="id">REQ-30</span></p><p>Tant qu'un doigt pilote la luciole, les autres sont ignorés. Quand il est levé, la luciole reste en place jusqu'à un nouveau toucher. Les commandes sont aussi libérées si le navigateur perd le doigt, pour ne jamais rester bloqué.</p><p style="color:var(--dim)">Test écrit avant : 6 contrôles sur 8 échouaient. Après : 8/8, avec des événements synthétiques puis de vrais événements tactiles à deux doigts.</p></div><div class="card"><b><span class="id">n° 3</span> · REQ-14, la défaite au contact</b><p class="quote">« Elle ne pouvait jamais arriver seule. »</p><p><span class="id">REQ-14 retirée</span></p><p>La règle ne pouvait jamais se déclencher seule : la ligne du bas est au-dessus de la luciole. Mesure avant de décider : descendre la ligne ne changeait la durée d'une partie que de 0 à 3 secondes. Fifi a tranché pour la suppression, contre la recommandation. REQ-16 est reformulée : plusieurs amanites qui franchissent la ligne ensemble donnent un seul écran de fin.</p><p style="color:var(--dim)">Sur 3 positions, la partie finit exactement quand le bas des amanites atteint la ligne. Un seul game over. 7/7.</p></div><div class="card"><b><span class="id">n° 5</span> · le paysage</b><p class="quote">« Sur téléphone, on tourne, ou on ne joue pas. »</p><p><span class="id">REQ-31</span></p><p>Sur un écran tactile en paysage : pause et message « tourne ton téléphone » sur toute la page. Au retour en portrait, l'écran de pause habituel, un toucher reprend. Sur ordinateur, rien ne change.</p><p style="color:var(--dim)">Test écrit avant : 3 contrôles sur 7 échouaient. Après : 7/7, et le message vérifié sur une capture.</p></div><div class="card"><b><span class="id">n° 8</span> · la mise à jour</b><p class="quote">« Une version cassée ne reste plus un lancement de plus. »</p><p><span class="id">REQ-32 · REQ-33</span></p><p>Le jeu se recharge seul quand une nouvelle version est prête, mais seulement sur l'écran de démarrage ou au toucher de Rejouer, jamais en pleine partie. Une politique de contenu n'autorise que les fichiers du jeu.</p><p style="color:var(--dim)">Vraie mise à jour publiée pendant le test : 3 cas et un script externe bloqué. Tout échouait avant, 7/7 après.</p></div></div>
+<p style="color:var(--dim)">Deux choix de Fifi suivent la recommandation de l'équipe (paysage, mise à jour). Un la contredit (REQ-14), et c'est lui qui décide.</p>
+
+<h2 id="bilan">Bilan de la revue de code</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th>#</th><th>Point</th><th>Où</th></tr>
+  <tr class="done"><td class="id">1 · 2</td><td>Bouton Rejouer et boucle de jeu qui plantaient</td><td>0.1.3, pendant la revue</td></tr>
+  <tr class="done"><td class="id">3</td><td>REQ-14 : défaite au contact impossible → retirée</td><td>develop</td></tr>
+  <tr class="done"><td class="id">4</td><td>Un second doigt prend la main → REQ-30</td><td>develop</td></tr>
+  <tr class="done"><td class="id">5</td><td>Le paysage rétrécit le jeu → REQ-31</td><td>develop</td></tr>
+  <tr class="done"><td class="id">6</td><td>Version écrite deux fois → REQ-29</td><td>develop</td></tr>
+  <tr class="done"><td class="id">7</td><td>Valeurs hors de CONFIG → INV-2 étendue</td><td>develop</td></tr>
+  <tr class="done"><td class="id">8</td><td>Cache « d'abord » → REQ-32 et REQ-33</td><td>develop</td></tr>
+  <tr class="done"><td class="id">9</td><td>Doublon dans la spec</td><td>develop</td></tr>
+</table></div>
+<p style="color:var(--dim)">Sur <b>main</b> (0.1.4), les points 3 à 9 ne sont pas encore reportés.</p>
+
+<h2 id="tests">Les preuves, et ce que la séance a appris</h2>
+<div class="stat">
+  <div><big>27/27</big><small>régression du jeu</small></div>
+  <div><big>8/8</big><small>deux doigts</small></div>
+  <div><big>7/7</big><small>défaite par la ligne</small></div>
+  <div><big>7/7</big><small>paysage</small></div>
+  <div><big>7/7</big><small>mise à jour et contenu</small></div>
+</div>
+<div class="grid" style="margin-top:14px">
+  <div class="card"><b>Un test intermittent avait une cause</b><br>La cadence de tir échouait de temps en temps parce que le test laissait tourner l'horloge réelle. Une fois figée : six lancements d'affilée à 27/27.</div>
+  <div class="card"><b>Un test qui échoue pour de mauvaises raisons ment aussi</b><br>Deux faux échecs venaient d'une boucle de test trop courte, pas du jeu. Corrigés avant de conclure.</div>
+  <div class="card"><b>Une mesure à ne pas sur-interpréter</b><br>Le trou du x=80 tenait 85 secondes en phase de code ; la mesure de cette séance donne 28 secondes. Les conditions diffèrent : à rejouer à la main avant de conclure.</div>
+  <div class="card"><b>Une limite assumée</b><br>La politique de contenu garde « unsafe-inline », car le jeu est dans un seul fichier. Aller plus loin change l'architecture de la spec.</div>
+</div>
+
+<h2 id="reste">Ce qui reste</h2>
+<div class="card"><p><b>À faire sur le téléphone</b> : les deux doigts, la rotation en pleine partie, l'arrivée d'une mise à jour, et l'installation des deux icônes côte à côte.</p>
+<p><b>À décider</b> : reporter develop dans main, puis faire de <span class="id">atelier-depart</span> la branche par défaut avant l'atelier.</p>
+<p><b>Questions de l'anti-consensus qui touchent encore le jeu</b> : le trou du x=80, la règle « une seule goutte » vue par un débutant, et les deux cas sans test dédié (une goutte qui touche deux amanites, une goutte qui sort par le haut).</p></div>
+
+<footer>La spec d'abord, le test qui échoue ensuite, le code en dernier. 🍄</footer>
+</main>
+<script>
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>
