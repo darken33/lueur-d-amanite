@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — spores, phalène et feuilles</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff; --warn:#e8902a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)} .t-mid{background:var(--warn)}
+  .quote{font-style:italic;color:#cfe5df;margin:.4em 0 0}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:4px 14px;cursor:pointer}
+  .filters button.on{background:var(--glow);color:var(--bg);border-color:var(--glow)}
+  .find{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .find summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;list-style:none}
+  .find summary::-webkit-details-marker{display:none}
+  .find summary b{flex:1;font-weight:normal}
+  .find summary::after{content:"+";color:var(--dim);font-size:1.2rem}
+  .find[open] summary::after{content:"–"}
+  .find .body{padding:0 16px 14px;border-top:1px solid #2f6b5444}
+  .find .body p{margin:.7em 0 0}
+  .find .body span.k{color:var(--glow);font-family:ui-monospace,monospace;font-size:.8rem;display:block;margin-bottom:2px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+
+  .tl .step small{display:block;margin-bottom:2px}
+  .pill{display:inline-block;font-family:ui-monospace,monospace;font-size:.78rem;border:1px solid #2f6b54;border-radius:8px;padding:2px 10px;color:var(--glow);margin:2px 4px 2px 0}
+  .done td:first-child{color:var(--new)} .todo td:first-child{color:var(--warn)}
+  .url{font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all}
+  .twin{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.twin{grid-template-columns:1fr}}
+  .twin .card b{color:var(--glow)}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une luciole sous une feuille, une phalène au-dessus, une spore qui tombe">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <g><animateTransform attributeName="transform" type="translate" values="-60 0;380 0" dur="14s" repeatCount="indefinite"/>
+      <ellipse cx="0" cy="20" rx="8" ry="6" fill="#d8dcc8" opacity=".9"><animate attributeName="ry" values="6;2;6" dur=".4s" repeatCount="indefinite"/></ellipse>
+      <ellipse cx="14" cy="20" rx="8" ry="6" fill="#d8dcc8" opacity=".9"><animate attributeName="ry" values="6;2;6" dur=".4s" repeatCount="indefinite"/></ellipse>
+      <ellipse cx="7" cy="20" rx="1.6" ry="6" fill="#8a7a5a"/></g>
+    <path d="M110 82 Q150 62 190 82 Q150 102 110 82Z" fill="#3c8c55"/><path d="M118 82 L182 82" stroke="#ffffff55" stroke-width="1"/>
+    <ellipse cx="150" cy="30" rx="3" ry="5" fill="#a89a78"><animate attributeName="cy" values="30;75;30" keyTimes="0;.9;1" dur="3s" repeatCount="indefinite"/></ellipse>
+    <circle cx="150" cy="122" r="26" fill="url(#g)"><animate attributeName="r" values="20;30;20" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="122" r="5" fill="#fff6bd"/>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">Trois idées du backlog, jouées sur un téléphone.</p>
+  <p class="meta">Version 8 · develop 0.3.0-dev.3 · 27 décembre 2026 · pas chronométrée</p>
+  <nav><a href="#idees">Les trois idées</a><a href="#histoires">Ce qui est codé</a><a href="#essai">Premier essai</a><a href="#preuves">Les preuves</a><a href="#reste">Ce qui reste</a></nav>
+</header>
+
+<h2 id="idees">Partir du backlog et de l'anti-consensus</h2>
+<div class="grid">
+  <div class="card"><b>🍄 Des spores</b><p class="quote">« Immobile, on joue encore. »</p><p>L'idée de Wildcard, reprise par John : les amanites obligent la luciole à bouger. Mary voulait une mesure avant, sur un vrai joueur autre que Fifi.</p></div>
+  <div class="card"><b>🦋 Une phalène</b><p class="quote">« Pas une soucoupe : une phalène. »</p><p>L'image de Sally : un papillon de nuit, attiré par la lumière. Adoptée tout de suite.</p></div>
+  <div class="card"><b>🍃 Des feuilles</b><p class="quote">« Elles n'ont de sens que si quelque chose tombe dessus. »</p><p>Winston : les spores d'abord. Et la luciole tire droit vers le haut, donc ses gouttes doivent passer à travers.</p></div>
+</div>
+
+<h2>Ce que le Space Invaders original faisait</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th>Règle</th><th>Original (de mémoire)</th><th>Choix de Fifi</th></tr>
+  <tr><td>Vies</td><td>Trois, une bombe en retire une</td><td>Trois niveaux de <b>lueur</b> : le halo faiblit</td></tr>
+  <tr><td>Boucliers</td><td>Quatre abris qui s'effritent, abîmés aussi par les tirs du joueur</td><td>Quatre <b>feuilles</b> que les gouttes traversent</td></tr>
+  <tr><td>Soucoupe</td><td>Passe en haut, score mystère</td><td>Une <b>phalène</b>, des points seulement</td></tr>
+</table></div>
+
+<h2 id="histoires">Ce qui est codé sur develop</h2>
+<div class="grid"><div class="card"><b><span class="id">S4</span> · la lueur faiblit</b><p class="quote">« La luciole faiblit : c'est sa lueur qui le dit. »</p><p><span class="id">REQ-34 à 38 · REQ-46</span></p><p>Les amanites lâchent des spores gris-ocre, une toutes les 2 s à la vague 1, plus vite à chaque vague, trois au plus à l'écran. Chaque spore reçue retire un niveau de lueur : le halo rétrécit (100 %, 70 %, 45 %) et s'assombrit, et trois points sous le score se vident. Après un coup, la luciole clignote 1,5 s et les spores la traversent. À zéro : « la lueur s'éteint ». Une graine optionnelle rend le hasard reproductible.</p><p style="color:var(--dim)">Test écrit avant le code. Après : 17/17, avec la mesure du halo et des points sur l'image.</p></div><div class="card"><b><span class="id">S5</span> · la phalène</b><p class="quote">« Attirée par la lumière, elle traverse le haut de l'écran. »</p><p><span class="id">REQ-39 · REQ-40</span></p><p>Une phalène passe toutes les 12 à 20 s, dans un sens tiré au hasard, à 90 unités par seconde. Une goutte qui la touche rapporte 50, 100 ou 150 points, affichés 0,8 s. Elle ne fait aucun mal et ne rend pas de lueur. Son hasard est séparé de celui des spores.</p><p style="color:var(--dim)">Test écrit avant le code. Après : 9/9, sur 8 graines différentes.</p></div><div class="card"><b><span class="id">S6</span> · les feuilles</b><p class="quote">« La lumière passe à travers une feuille. »</p><p><span class="id">REQ-41 à REQ-44</span></p><p>Quatre feuilles arrêtent les spores et s'abîment : vertes, puis jaunies avec un trou, puis brunes et trouées, puis disparues au troisième coup. Les gouttes de la luciole les traversent. Les amanites qui descendent les écrasent. Elles reviennent intactes à chaque vague et à chaque partie.</p><p style="color:var(--dim)">Test écrit avant le code. Après : 6/6, avec un comptage spore par spore.</p></div></div>
+<p style="color:var(--dim)">La spec passe en version 1.3.0 avant tout code : douze exigences nouvelles, trois histoires (S4 à S6), des valeurs de départ validées, et trois questions ouvertes à observer.</p>
+
+<h2>Les valeurs de départ</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th></th><th>Valeurs</th></tr>
+  <tr><td>Lueur</td><td>3 niveaux · halo 100 %, 70 %, 45 % · protection 1,5 s</td></tr>
+  <tr><td>Spores</td><td>toutes les 2 s, −150 ms par vague, minimum 0,9 s · 3 au plus · vitesse 200</td></tr>
+  <tr><td>Phalène</td><td>toutes les 12 à 20 s · vitesse 90 · 50, 100 ou 150 points</td></tr>
+  <tr><td>Feuilles</td><td>4 feuilles · 3 coups · hauteur 490 · restaurées à chaque vague</td></tr>
+</table></div>
+
+<h2 id="essai">Le premier essai sur téléphone</h2>
+<div class="card">
+  <p class="quote" style="font-size:1.05rem">« Le jeu me semble bien équilibré. Toucher la phalène n'est pas évident, mais c'est ça qui fait la beauté du shoot. »</p>
+  <p>Les feuilles protègent : au début, on ne fait pas trop attention aux spores. Quand les feuilles disparaissent, c'est plus compliqué. C'est exactement ce que les feuilles devaient faire, et la question OQ-2 (se cacher dessous) se montre sous une forme douce : un répit, pas une cachette définitive.</p>
+  <p style="color:var(--dim)">Ce n'est qu'un premier essai, par une seule personne. Les autres tests de la soirée sont à venir.</p>
+</div>
+
+<h2 id="preuves">Les preuves</h2>
+<div class="stat">
+  <div><big>17/17</big><small>spores et lueur</small></div>
+  <div><big>9/9</big><small>phalène</small></div>
+  <div><big>6/6</big><small>feuilles</small></div>
+  <div><big>27/27</big><small>régression du jeu</small></div>
+</div>
+<div class="grid" style="margin-top:14px">
+  <div class="card"><b>Trois tests à corriger, et le jeu avait raison</b><br>Un comptage de spores qui ne regardait pas les spores encore en vol, un scénario d'écrasement où la luciole tuait l'amanite avant, un test de la lueur arrêté par les feuilles. Le jeu était correct dans les trois cas.</div>
+  <div class="card"><b>Le hasard séparé</b><br>La phalène a son propre générateur : ses tirages ne changent pas les spores, qui restent reproductibles.</div>
+  <div class="card"><b>Un cas non testé, dit comme tel</b><br>Une goutte qui touche la phalène et une amanite dans la même image : le code prend la plus basse, mais ce cas est difficile à fabriquer.</div>
+</div>
+
+<h2 id="reste">Ce qui reste</h2>
+<div class="card"><p><b>À observer</b> : OQ-2 (se cacher sous une feuille), OQ-3 (la lueur ne revient jamais), OQ-4 (la difficulté vue par quelqu'un d'autre que Fifi). La phalène est un peu pâle : sa couleur se règle dans <span class="id">CONFIG</span>.</p>
+<p><b>À décider</b> : reporter develop dans main, puis faire de <span class="id">atelier-depart</span> la branche par défaut avant l'atelier.</p>
+<p><b>Toujours ouvert depuis l'anti-consensus</b> : le trou du x=80 (à remesurer), la règle « une seule goutte » vue par un débutant, et deux cas sans test dédié.</p></div>
+
+<footer>La lumière passe à travers une feuille. 🍄</footer>
+</main>
+<script>
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>
