@@ -15,21 +15,21 @@ Le plantage n'était pas visible sur le Samsung S24 de Fifi : son navigateur gè
 
 ## Restent à traiter
 
-Classés par ordre d'importance. Les points 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
+Classés par ordre d'importance. Les points 4, 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
 
 | # | Constat | Gravité | Pourquoi ça compte | Piste |
 |---|---|---|---|---|
 | 3 | **REQ-14 ne se déclenche jamais seule** : la défaite « au contact de la luciole » est impossible hors du cas simultané de REQ-16 | Moyenne | La spec promet une règle que le jeu ne peut pas faire vivre : la ligne du bas est une hauteur d'amanite au-dessus de la luciole, donc franchie avant tout contact | Décider : supprimer REQ-14, ou placer la ligne plus bas que le haut de la luciole |
-| 4 | **Un second doigt prend la main** : un deuxième doigt posé pendant la partie reprend la luciole, le premier est ignoré | Moyenne | Un pouce qui glisse et un autre doigt qui effleure l'écran suffisent à perdre le contrôle | Garder le doigt de départ tant qu'il reste posé, ignorer les autres |
 | 5 | **Le paysage rétrécit le jeu** au lieu de rester en portrait | Faible | REQ-23 dit « shall s'afficher en portrait ». Installée, la PWA est verrouillée en portrait. Dans le navigateur, non | Afficher un message « tourne ton téléphone » en paysage, ou accepter l'écart |
 | 8 | **Service worker en « cache d'abord »** : une version cassée reste sur les téléphones jusqu'à la mise à jour du cache | Faible | Une erreur de déploiement est longue à rattraper. Aucune politique de contenu sur la page non plus | Avertir l'utilisateur qu'une mise à jour existe, ajouter une politique de contenu |
 
 ## Traités sur la branche `develop`
 
-Ces trois points ont été corrigés après la revue, dans la version `0.2.0-dev.3` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
+Ces quatre points ont été corrigés après la revue, dans la version `0.2.0-dev.4` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
 
 | # | Constat | Ce qui a été fait | Preuve |
 |---|---|---|---|
+| 4 | Un second doigt prend la main sur la luciole | Nouvelle exigence REQ-30 : tant qu'un doigt pilote la luciole, les autres sont ignorés ; quand il est levé, la luciole reste en place jusqu'à un nouveau toucher. Les commandes sont aussi libérées sur `pointercancel` et `lostpointercapture`, pour qu'elles ne restent jamais bloquées | Test écrit avant la correction : 6 contrôles sur 8 échouaient. Après : 8/8, avec des événements synthétiques et avec de vrais événements tactiles à deux doigts envoyés par le navigateur. Pas encore testé avec de vrais doigts sur un téléphone |
 | 6 | La version est écrite à deux endroits (`index.html` et le nom du cache dans `sw.js`) | Elle reste écrite aux deux endroits, car `sw.js` doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour. Nouvelle exigence REQ-29, script `check-version.sh`, et le workflow de publication échoue si les deux numéros diffèrent | Script testé sur un cas qui concorde et un cas qui diverge (code retour 1). Le contrôle a tourné sur GitHub au premier push de `develop` : « OK (main) 0.1.4 » et « OK (develop) 0.2.0-dev.3 » |
 | 7 | Des valeurs de présentation hors du bloc `CONFIG` | INV-2 étendue dans la spec à la présentation (positions, tailles de texte, textes, couleurs, proportions des formes). Le code lit `CONFIG.layout`, `CONFIG.look`, `CONFIG.font` et de nouvelles couleurs. Restent hors du bloc : le pas fixe de 60 images par seconde et les garde-fous de la boucle | Déplacer le bouton ou changer la couleur du point lumineux dans `CONFIG` change le jeu. Rendu identique à `main` au bruit près, sauf la pause (comparaison peu concluante) |
 | 9 | Spec : doublon « Tests » / « Test » | Les deux lignes sont fusionnées en une | Lecture de la spec |

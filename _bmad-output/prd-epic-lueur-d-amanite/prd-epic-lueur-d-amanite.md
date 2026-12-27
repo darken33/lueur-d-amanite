@@ -67,6 +67,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 
 ### Contrôle et tir
 - **REQ-01 — Mouvement relatif :** WHILE le joueur glisse un doigt sur l'écran, la luciole shall se déplacer à l'horizontale du même écart que le doigt depuis le point de départ du toucher, bornée aux bords de l'écran.
+- **REQ-30 — Un seul doigt aux commandes :** WHILE un doigt pilote la luciole, le jeu shall ignorer tout autre doigt posé sur l'écran, jusqu'à ce que le premier doigt soit levé. Quand le premier doigt est levé, la luciole ne bouge plus tant qu'un nouveau toucher n'a pas eu lieu.
 - **REQ-02 — Hauteur fixe :** La luciole shall rester à une hauteur fixe.
 - **REQ-03 — Tir automatique :** WHILE une partie est en cours et qu'aucune goutte n'est à l'écran, la luciole shall tirer une goutte 150 ms après la disparition de la goutte précédente, ou 150 ms après le début de la partie pour la première. Une goutte disparaît quand elle touche une amanite (REQ-09) ou quand elle quitte le haut de l'écran (REQ-10).
 - **REQ-04 — Origine du tir :** WHEN la luciole tire, la goutte shall partir du centre de la luciole et monter à la verticale.
@@ -113,6 +114,8 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 | Cas | Comportement |
 |---|---|
 | Le doigt sort de l'écran | La luciole reste à sa dernière position (REQ-01) |
+| Un deuxième doigt se pose pendant la partie | Il est ignoré, le premier doigt garde la luciole (REQ-30) |
+| Le premier doigt est levé alors qu'un deuxième reste posé | La luciole reste en place ; un nouveau toucher reprend la main (REQ-30) |
 | Contact et franchissement de la ligne dans la même image | Un seul game over (REQ-16) |
 | La vague atteint le minimum de délai (150 ms) | Le délai ne descend plus (REQ-08) |
 | Une goutte touche deux amanites dans la même image | La goutte élimine la première touchée en montant et disparaît (REQ-09) |
@@ -148,7 +151,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 | Exigence | Histoire |
 |---|---|
 | INV-1, INV-2 | S1 |
-| REQ-01 à REQ-13, REQ-21 à REQ-28 | S1 |
+| REQ-01 à REQ-13, REQ-21 à REQ-28, REQ-30 | S1 |
 | REQ-14 à REQ-18 | S2 |
 | REQ-19, REQ-20, REQ-29 | S3 |
 

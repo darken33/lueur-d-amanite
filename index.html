@@ -30,7 +30,7 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.2.0-dev.3',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.2.0-dev.4',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
   world: { width: 360, height: 640 },
   fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
@@ -221,6 +221,7 @@ const inButton = p => p.x >= BUTTON.x && p.x <= BUTTON.x + BUTTON.w && p.y >= BU
 
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (anchor && anchor.id !== e.pointerId) return;   // REQ-30 : un seul doigt aux commandes
   const p = toWorld(e);
   if (game.mode === 'over') { if (inButton(p)) startGame(); else return; }   // REQ-17 / REQ-18
   else if (game.mode === 'start') startGame();                                // REQ-25
@@ -237,6 +238,7 @@ canvas.addEventListener('pointermove', e => {
 const release = e => { if (anchor && anchor.id === e.pointerId) anchor = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('lostpointercapture', release);   // sécurité : jamais de commandes bloquées (REQ-30)
 // REQ-24 : aucun défilement de la page
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
