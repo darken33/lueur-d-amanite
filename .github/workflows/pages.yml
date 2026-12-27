@@ -1,0 +1,53 @@
+# Publie deux versions du jeu sur le même site GitHub Pages :
+#   main    -> https://darken33.github.io/lueur-d-amanite/
+#   develop -> https://darken33.github.io/lueur-d-amanite/develop/
+# Chaque push sur l'une ou l'autre branche republie les deux.
+name: Pages
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Récupérer develop si elle existe
+        run: |
+          if git -C main ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
+            git clone --depth 1 --branch develop "https://github.com/${{ github.repository }}.git" develop
+          fi
+      - name: Assembler le site
+        run: |
+          GAME="index.html sw.js manifest.webmanifest icon-192.png icon-512.png"
+          mkdir -p _site
+          for f in $GAME; do cp "main/$f" _site/; done
+          if [ -d develop ]; then
+            mkdir -p _site/develop
+            for f in $GAME; do cp "develop/$f" _site/develop/; done
+          fi
+          touch _site/.nojekyll
+          find _site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
