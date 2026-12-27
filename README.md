@@ -41,7 +41,7 @@ Ouvre <http://localhost:8000>. Le service worker et l'installation demandent `lo
 Toutes les valeurs de réglage sont dans le bloc `CONFIG`, en haut du script de [index.html](index.html) : délai entre deux tirs, vitesse de la goutte, pas de la vague, accélération, points, couleurs.
 
 - Pour afficher la version et les images par seconde, mets `debug: true`.
-- Quand tu publies une modification, change `version` dans [index.html](index.html) et le nom du cache dans [sw.js](sw.js). Sinon un navigateur garde l'ancienne version en cache.
+- Quand tu publies une modification, change `version` dans [index.html](index.html) et le nom du cache dans [sw.js](sw.js). Sinon un navigateur garde l'ancienne version en cache. Lance `./check-version.sh` pour vérifier que les deux sont identiques : la publication échoue sinon.
 
 ## La méthode
 

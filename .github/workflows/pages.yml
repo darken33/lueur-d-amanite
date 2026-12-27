@@ -34,6 +34,16 @@ jobs:
           if git -C main ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
             git clone --depth 1 --branch develop "https://github.com/${{ github.repository }}.git" develop
           fi
+      - name: Vérifier les versions (REQ-29)
+        run: |
+          # Le script vit sur la branche où REQ-29 a été ajouté ; il sert aux deux versions.
+          S=main/check-version.sh; [ -f "$S" ] || S=develop/check-version.sh
+          if [ -f "$S" ]; then
+            sh "$S" main
+            if [ -d develop ]; then sh "$S" develop; fi
+          else
+            echo "check-version.sh absent : contrôle ignoré"
+          fi
       - name: Assembler le site
         run: |
           GAME="index.html sw.js manifest.webmanifest icon-192.png icon-512.png"

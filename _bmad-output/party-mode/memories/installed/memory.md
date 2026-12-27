@@ -10,3 +10,4 @@
 - (outcome) Roundtable: visuals drawn in code on canvas (no image files), one colour per amanite row (e.g. red/orange/purple) for 10/20/30 pts; screens = start, game, end, pause; block page scroll during play; debug mode shows version+fps.
 - (outcome) Roundtable closed by Fifi: reference phone = hers; automated test script optional/backlog; spec updated to 27 REQs (REQ-23..27 added, REQ-01 relative, REQ-12 top-left). Next: code with Amelia.
 - (outcome) Code phase done: Lueur d'Amanite v0.1.2 live on GitHub Pages, tested and approved on Fifi's phone. Remaining optional phases: code review, anti-consensus.
+- (dynamic) Correction: Fifi is a man (il), not 'her'. The workshop was run through all 5 phases (1h45), then Fifi came back to evolve the game: v0.1.4 on main, a develop branch (0.2.0-dev.1) deployed under /develop/ on the same Pages site. The room reopens for team work on evolutions.
