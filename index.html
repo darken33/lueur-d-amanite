@@ -31,7 +31,7 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.3.0-dev.1',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.3.0-dev.2',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
   seed: null,                // REQ-46 : un nombre = hasard reproductible ; null = vrai hasard
   world: { width: 360, height: 640 },
@@ -57,6 +57,11 @@ const CONFIG = {
     everyMs: 2000, waveReductionMs: 150, minEveryMs: 900,
     max: 3, speed: 200, w: 6, h: 10
   },
+  moth: {                    // REQ-39, REQ-40 : la phalène bonus
+    minEveryMs: 12000, maxEveryMs: 20000,   // attente entre deux passages
+    speed: 90, y: 40, w: 28, h: 18,         // vitesse en unités par seconde ; y = hauteur de passage
+    points: [50, 100, 150], showMs: 800, flapMs: 90
+  },
   pointsByRow: [30, 20, 10], // REQ-11 : ligne du haut -> ligne du bas
   texts: {
     title: "Lueur d'Amanite", tapToPlay: 'touche pour jouer',
@@ -73,6 +78,7 @@ const CONFIG = {
     overlay: { titleY: 250, titleSize: 30, subY: 292, subSize: 16 },   // pause et fin
     button: { y: 380, w: 200, h: 64, labelDy: 41, labelSize: 24 },     // REQ-17 : Rejouer, centré
     lueurDots: { x: 16, y: 40, radius: 4, gap: 14 },                   // REQ-35 : niveaux restants, sous le score
+    mothPopup: { size: 16, rise: 14 },                                 // REQ-40 : points affichés, qui montent un peu
     rotate: { sizeVmin: 6 }                                            // REQ-31 : taille du message (en % du petit côté)
   },
   look: {                    // formes dessinées en code (proportions de la taille d'une amanite)
@@ -86,7 +92,7 @@ const CONFIG = {
     rows: ['#9a5bd0', '#e8902a', '#d8312f'],
     dots: '#ffffff', stem: '#e9dcc3', bullet: '#f4e27a', glow: '#f4e27a',
     text: '#e6f2ee', dim: '#8fb0a8', bgTop: '#0b2230', bgBottom: '#06121a', moss: '#0f3a2e',
-    spore: '#a89a78', core: '#fff6bd', shade: 'rgba(6,18,26,0.7)', rain: 'rgba(127,208,192,0.18)'
+    mothWing: '#d8dcc8', mothBody: '#8a7a5a', spore: '#a89a78', core: '#fff6bd', shade: 'rgba(6,18,26,0.7)', rain: 'rgba(127,208,192,0.18)'
   }
 };
 
@@ -115,7 +121,8 @@ let rotateNeeded = false;
 function mulberry32(a) {
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-const rand = CONFIG.seed == null ? Math.random : mulberry32(CONFIG.seed);
+const rand = CONFIG.seed == null ? Math.random : mulberry32(CONFIG.seed);           // spores
+const randMoth = CONFIG.seed == null ? Math.random : mulberry32(CONFIG.seed + 1);   // phalène : n'influe pas sur les spores
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -129,6 +136,7 @@ const game = {
   dir: 1, offX: 0, offY: 0,
   amanites: [], bullets: [], spores: [], sporeTimer: 0,
   lueur: CONFIG.lueur.levels, protectMs: 0,
+  moth: null, mothWait: 0, popups: [],
   shipX: W / 2
 };
 let anchor = null;           // { id, touchX, shipX } : mouvement relatif (REQ-01)
@@ -154,6 +162,7 @@ function startGame() {     // REQ-18 : partie neuve
   game.fireTimer = 0;
   game.shipX = W / 2;
   game.lueur = CONFIG.lueur.levels; game.protectMs = 0;
+  game.moth = null; game.popups = []; scheduleMoth();
   spawnWave();
   game.mode = 'playing';
 }
@@ -201,23 +210,58 @@ function killAmanite(a) {
   if (!alive().length) { game.wave += 1; spawnWave(); }          // REQ-13
 }
 
+function hitMoth() {   // REQ-40 : des points tirés dans la liste, aucune lueur rendue
+  const m = CONFIG.moth;
+  const points = m.points[Math.floor(randMoth() * m.points.length)];
+  game.score += points;
+  game.popups.push({ x: game.moth.x, y: m.y, points, ms: m.showMs });
+  game.moth = null; scheduleMoth();
+}
+
 function updateBullets(dt) {
   const b = CONFIG.bullet;
   for (const bl of game.bullets) bl.y -= b.speed * dt / 1000;
   const keep = [];
   for (const bl of game.bullets) {
     if (bl.y + b.h < 0) continue;                                 // REQ-10
-    // REQ-09 : la première amanite touchée en montant (la plus basse)
+    // REQ-09 : la première cible touchée en montant (la plus basse), amanite ou phalène (REQ-40)
     let hit = null, hitBottom = -1;
     for (const a of alive()) {
       const r = rectOf(a);
       const overlap = bl.x < r.x + r.w && bl.x + b.w > r.x && bl.y < r.y + r.h && bl.y + b.h > r.y;
       if (overlap && r.y + r.h > hitBottom) { hit = a; hitBottom = r.y + r.h; }
     }
+    if (game.moth) {
+      const r = mothRect();
+      if (bl.x < r.x + r.w && bl.x + b.w > r.x && bl.y < r.y + r.h && bl.y + b.h > r.y && r.y + r.h > hitBottom) { hit = 'moth'; hitBottom = r.y + r.h; }
+    }
+    if (hit === 'moth') { hitMoth(); continue; }
     if (hit) { killAmanite(hit); continue; }
     keep.push(bl);
   }
   game.bullets = keep;
+}
+
+function scheduleMoth() {   // REQ-39 : l'attente commence quand il n'y a plus de phalène
+  const m = CONFIG.moth;
+  game.mothWait = m.minEveryMs + randMoth() * (m.maxEveryMs - m.minEveryMs);
+}
+const mothRect = () => ({ x: game.moth.x - CONFIG.moth.w / 2, y: CONFIG.moth.y - CONFIG.moth.h / 2, w: CONFIG.moth.w, h: CONFIG.moth.h });
+
+function updateMoth(dt) {
+  const m = CONFIG.moth;
+  for (const p of game.popups) p.ms -= dt;
+  game.popups = game.popups.filter(p => p.ms > 0);
+  if (!game.moth) {
+    game.mothWait -= dt;
+    if (game.mothWait <= 0) {
+      const dir = randMoth() < 0.5 ? 1 : -1;                       // sens tiré au hasard
+      game.moth = { dir, x: dir > 0 ? -m.w : W + m.w };
+    }
+    return;
+  }
+  game.moth.x += game.moth.dir * m.speed * dt / 1000;
+  if (game.moth.x < -m.w * 1.5 || game.moth.x > W + m.w * 1.5) { game.moth = null; scheduleMoth(); }
 }
 
 function sporeEveryMs() {
@@ -270,6 +314,7 @@ function update(dt) {
   updateBullets(dt);
   updateSpores(dt);
   if (game.mode !== 'playing') return;
+  updateMoth(dt);
   game.stepTimer += dt;
   while (game.stepTimer >= game.stepMs && game.mode === 'playing') {
     game.stepTimer -= game.stepMs;
@@ -367,6 +412,26 @@ function drawAmanite(a) {
   }
 }
 
+function drawMoth(t) {
+  if (!game.moth) return;
+  const m = CONFIG.moth, c = CONFIG.colors, x = game.moth.x, y = m.y;
+  const flap = 0.35 + 0.65 * Math.abs(Math.sin(t / m.flapMs));   // les ailes battent
+  ctx.fillStyle = c.mothWing; ctx.globalAlpha = 0.9;
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(x + side * m.w * 0.26, y, m.w * 0.3, m.h * 0.5 * flap, side * 0.35, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = c.mothBody; ctx.beginPath(); ctx.ellipse(x, y, m.w * 0.07, m.h * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawPopups() {
+  const p0 = LAY.mothPopup;
+  for (const p of game.popups) {
+    const k = 1 - p.ms / CONFIG.moth.showMs;
+    text('+' + p.points, p.x, p.y - p0.rise * k, p0.size, CONFIG.colors.glow);
+  }
+}
+
 function drawSpores() {
   const sp = CONFIG.spores;
   ctx.fillStyle = CONFIG.colors.spore;
@@ -433,9 +498,11 @@ function render(t) {
     for (const b of game.bullets) {
       ctx.beginPath(); ctx.ellipse(b.x + CONFIG.bullet.w / 2, b.y + CONFIG.bullet.h / 2, CONFIG.bullet.w / 2, CONFIG.bullet.h / 2, 0, 0, Math.PI * 2); ctx.fill();
     }
+    drawMoth(t);
     drawSpores();
     drawShip(t);
     drawLueurDots();
+    drawPopups();
     text(tx.score + ' ' + game.score, LAY.score.x, LAY.score.y, LAY.score.size, c.text, 'left');      // REQ-12
     if (game.mode === 'paused') drawOverlay(tx.pause, tx.tapToResume);
     if (game.mode === 'over') {                                   // REQ-17
@@ -473,7 +540,9 @@ window.__game = {
   getState: () => ({
     mode: game.mode, score: game.score, wave: game.wave, stepMs: game.stepMs,
     shipX: game.shipX, bullets: game.bullets.length,
-    lueur: game.lueur, invuln: game.protectMs, spores: game.spores.map(s => ({ x: s.x, y: s.y })),
+    lueur: game.lueur, invuln: game.protectMs,
+    moth: game.moth && { x: game.moth.x, y: CONFIG.moth.y, dir: game.moth.dir },
+    popups: game.popups.map(p => ({ points: p.points, x: p.x, y: p.y })), spores: game.spores.map(s => ({ x: s.x, y: s.y })),
     amanites: alive().map(a => Object.assign({ row: a.row, col: a.col }, rectOf(a)))
   })
 };
