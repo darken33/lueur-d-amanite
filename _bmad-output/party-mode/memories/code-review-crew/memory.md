@@ -1,1 +1,0 @@
-- (outcome) Review closed by Fifi: roundRect/loop crash fixed in 0.1.3 and pushed; remaining points written to _bmad-output/revue-de-code-lueur-d-amanite.md for the workshop.
