@@ -15,17 +15,26 @@ Le plantage n'était pas visible sur le Samsung S24 de Fifi : son navigateur gè
 
 ## Restent à traiter
 
-Classés par ordre d'importance. Aucun n'est corrigé.
+Classés par ordre d'importance. Les points 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
 
 | # | Constat | Gravité | Pourquoi ça compte | Piste |
 |---|---|---|---|---|
 | 3 | **REQ-14 ne se déclenche jamais seule** : la défaite « au contact de la luciole » est impossible hors du cas simultané de REQ-16 | Moyenne | La spec promet une règle que le jeu ne peut pas faire vivre : la ligne du bas est une hauteur d'amanite au-dessus de la luciole, donc franchie avant tout contact | Décider : supprimer REQ-14, ou placer la ligne plus bas que le haut de la luciole |
 | 4 | **Un second doigt prend la main** : un deuxième doigt posé pendant la partie reprend la luciole, le premier est ignoré | Moyenne | Un pouce qui glisse et un autre doigt qui effleure l'écran suffisent à perdre le contrôle | Garder le doigt de départ tant qu'il reste posé, ignorer les autres |
 | 5 | **Le paysage rétrécit le jeu** au lieu de rester en portrait | Faible | REQ-23 dit « shall s'afficher en portrait ». Installée, la PWA est verrouillée en portrait. Dans le navigateur, non | Afficher un message « tourne ton téléphone » en paysage, ou accepter l'écart |
-| 6 | **La version est écrite à trois endroits** : dans le jeu, dans le nom du cache et dans le README | Faible | Un oubli et le téléphone garde l'ancienne version sans qu'on comprenne pourquoi | Une seule source, ou une vérification avant de publier |
-| 7 | **Des valeurs hors du bloc de réglages** : positions de l'écran, taille du bouton, textes à l'écran | Faible | INV-2 promet « un seul bloc de paramètres ». Ce n'est pas tout à fait vrai | Déplacer les valeurs de présentation dans `CONFIG` |
 | 8 | **Service worker en « cache d'abord »** : une version cassée reste sur les téléphones jusqu'à la mise à jour du cache | Faible | Une erreur de déploiement est longue à rattraper. Aucune politique de contenu sur la page non plus | Avertir l'utilisateur qu'une mise à jour existe, ajouter une politique de contenu |
-| 9 | **Spec : doublon dans « Product specifics »** : deux lignes « Tests » et « Test » | Faible | La spec fait foi, elle doit être propre | Supprimer la deuxième ligne |
+
+## Traités sur la branche `develop`
+
+Ces trois points ont été corrigés après la revue, dans la version `0.2.0-dev.3` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
+
+| # | Constat | Ce qui a été fait | Preuve |
+|---|---|---|---|
+| 6 | La version est écrite à deux endroits (`index.html` et le nom du cache dans `sw.js`) | Elle reste écrite aux deux endroits, car `sw.js` doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour. Nouvelle exigence REQ-29, script `check-version.sh`, et le workflow de publication échoue si les deux numéros diffèrent | Script testé sur un cas qui concorde et un cas qui diverge (code retour 1). Le contrôle n'a pas encore tourné sur GitHub au moment de cette note |
+| 7 | Des valeurs de présentation hors du bloc `CONFIG` | INV-2 étendue dans la spec à la présentation (positions, tailles de texte, textes, couleurs, proportions des formes). Le code lit `CONFIG.layout`, `CONFIG.look`, `CONFIG.font` et de nouvelles couleurs. Restent hors du bloc : le pas fixe de 60 images par seconde et les garde-fous de la boucle | Déplacer le bouton ou changer la couleur du point lumineux dans `CONFIG` change le jeu. Rendu identique à `main` au bruit près, sauf la pause (comparaison peu concluante) |
+| 9 | Spec : doublon « Tests » / « Test » | Les deux lignes sont fusionnées en une | Lecture de la spec |
+
+Précision sur le point 6 : la revue parlait de trois endroits, mais le README ne contenait que la consigne, pas le numéro. Il y en avait deux.
 
 ## Cas sans test dédié
 
