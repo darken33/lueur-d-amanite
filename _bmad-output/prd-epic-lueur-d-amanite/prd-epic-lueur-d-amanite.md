@@ -133,8 +133,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 - **Hors ligne :** le service worker met en cache tous les fichiers du jeu à la première visite et sert le cache d'abord. Le nom du cache porte un numéro de version, qui doit rester identique à celui du jeu (REQ-29) : le service worker doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour, donc le numéro reste écrit dans les deux fichiers, et un script de contrôle le vérifie à la publication.
 - **Icône :** un point lumineux jaune (la luciole) sur fond bleu-vert très sombre, lisible en petit. L'écran de démarrage a un fond uni avec le titre.
 - **Goutte :** vitesse de 560 unités par seconde, une seule à l'écran.
-- **Tests :** à la main sur le téléphone de Fifi, avec le mode debug. L'état du jeu doit être lisible depuis un script. Un script de test automatique est une option du backlog.
-- **Test :** sur un vrai téléphone, pas seulement sur ordinateur.
+- **Tests :** à la main sur un vrai téléphone (celui de Fifi), pas seulement sur ordinateur, avec le mode debug. L'état du jeu doit être lisible depuis un script. Un script de test automatique est une option du backlog.
 
 ## Chunky story slice map
 
