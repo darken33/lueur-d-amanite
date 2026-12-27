@@ -31,7 +31,7 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.3.0-dev.2',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.3.0-dev.3',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
   seed: null,                // REQ-46 : un nombre = hasard reproductible ; null = vrai hasard
   world: { width: 360, height: 640 },
@@ -56,6 +56,10 @@ const CONFIG = {
   spores: {                  // REQ-36
     everyMs: 2000, waveReductionMs: 150, minEveryMs: 900,
     max: 3, speed: 200, w: 6, h: 10
+  },
+  leaves: {                  // REQ-41 à REQ-44 : les feuilles qui protègent
+    xs: [45, 135, 225, 315],             // centres des quatre feuilles
+    y: 490, w: 52, h: 22, hp: 3          // hauteur, taille et solidité (coups de spores avant de disparaître)
   },
   moth: {                    // REQ-39, REQ-40 : la phalène bonus
     minEveryMs: 12000, maxEveryMs: 20000,   // attente entre deux passages
@@ -85,6 +89,7 @@ const CONFIG = {
     stem: { x: 0.36, y: 0.5, w: 0.28, h: 0.5 },
     cap: { cy: 0.58, ry: 0.58 },
     dots: [[0.26, 0.3, 2.4], [0.5, 0.18, 2.8], [0.74, 0.3, 2.4]],   // x, y (proportions), rayon
+    leafHoles: [[], [[0.3, -0.05, 0.1]], [[0.3, -0.05, 0.1], [-0.2, 0.08, 0.12], [0.05, -0.12, 0.08]]],   // trous selon la solidité (0, 1, 2 coups reçus) : x, y, rayon en proportion de la largeur
     firefly: { coreRadius: 0.5, glowRadius: 3.2, glowAlpha: 0.55, flickerAlpha: 0.15, flickerMs: 140 },
     rain: { count: 36, spreadX: 97, spreadY: 53, slowdown: 6, length: 14, slant: 2 }
   },
@@ -92,6 +97,7 @@ const CONFIG = {
     rows: ['#9a5bd0', '#e8902a', '#d8312f'],
     dots: '#ffffff', stem: '#e9dcc3', bullet: '#f4e27a', glow: '#f4e27a',
     text: '#e6f2ee', dim: '#8fb0a8', bgTop: '#0b2230', bgBottom: '#06121a', moss: '#0f3a2e',
+    leaf: ['#8a6a38', '#b0a244', '#3c8c55'], leafVein: 'rgba(255,255,255,0.25)',   // selon la solidité restante : 1, 2, 3
     mothWing: '#d8dcc8', mothBody: '#8a7a5a', spore: '#a89a78', core: '#fff6bd', shade: 'rgba(6,18,26,0.7)', rain: 'rgba(127,208,192,0.18)'
   }
 };
@@ -136,7 +142,7 @@ const game = {
   dir: 1, offX: 0, offY: 0,
   amanites: [], bullets: [], spores: [], sporeTimer: 0,
   lueur: CONFIG.lueur.levels, protectMs: 0,
-  moth: null, mothWait: 0, popups: [],
+  moth: null, mothWait: 0, popups: [], leaves: [],
   shipX: W / 2
 };
 let anchor = null;           // { id, touchX, shipX } : mouvement relatif (REQ-01)
@@ -155,6 +161,7 @@ function spawnWave() {
   game.stepTimer = 0;
   game.stepMs = waveStartStepMs(game.wave);
   game.bullets = []; game.spores = []; game.sporeTimer = 0;
+  game.leaves = CONFIG.leaves.xs.map(x => ({ x, hp: CONFIG.leaves.hp }));   // REQ-41 : feuilles intactes
 }
 
 function startGame() {     // REQ-18 : partie neuve
@@ -185,6 +192,14 @@ function checkDefeat() {
   }
 }
 
+function crushLeaves() {   // REQ-44 : une amanite qui recouvre une feuille la fait disparaître
+  for (const l of game.leaves) {
+    if (l.hp <= 0) continue;
+    const r = leafRect(l);
+    if (alive().some(a => { const q = rectOf(a); return q.x < r.x + r.w && q.x + q.w > r.x && q.y < r.y + r.h && q.y + q.h > r.y; })) l.hp = 0;
+  }
+}
+
 function waveStep() {
   const list = alive();
   if (!list.length) return;
@@ -200,6 +215,7 @@ function waveStep() {
     game.offY += CONFIG.wave.spacingY;
     game.dir *= -1;
   }
+  crushLeaves();
   checkDefeat();
 }
 
@@ -246,6 +262,7 @@ function scheduleMoth() {   // REQ-39 : l'attente commence quand il n'y a plus d
   const m = CONFIG.moth;
   game.mothWait = m.minEveryMs + randMoth() * (m.maxEveryMs - m.minEveryMs);
 }
+const leafRect = l => ({ x: l.x - CONFIG.leaves.w / 2, y: CONFIG.leaves.y, w: CONFIG.leaves.w, h: CONFIG.leaves.h });
 const mothRect = () => ({ x: game.moth.x - CONFIG.moth.w / 2, y: CONFIG.moth.y - CONFIG.moth.h / 2, w: CONFIG.moth.w, h: CONFIG.moth.h });
 
 function updateMoth(dt) {
@@ -270,13 +287,14 @@ function sporeEveryMs() {
 }
 
 // REQ-36 : l'amanite la plus basse d'une colonne tirée au hasard lâche une spore
+let sporeSeq = 0;   // numéro de chaque spore (pour les tests)
 function dropSpore() {
   const cols = [...new Set(alive().map(a => a.col))].sort((p, q) => p - q);
   if (!cols.length || game.spores.length >= CONFIG.spores.max) return;
   const col = cols[Math.floor(rand() * cols.length)];
   const low = alive().filter(a => a.col === col).reduce((p, q) => (q.row > p.row ? q : p));
   const r = rectOf(low);
-  game.spores.push({ x: r.x + r.w / 2, y: r.y + r.h });
+  game.spores.push({ id: ++sporeSeq, x: r.x + r.w / 2, y: r.y + r.h });
 }
 
 function updateSpores(dt) {
@@ -286,6 +304,12 @@ function updateSpores(dt) {
   for (const s of game.spores) {
     s.y += sp.speed * dt / 1000;
     if (s.y > H) continue;                                         // REQ-37 : sortie par le bas, sans effet
+    const sr = { x: s.x - sp.w / 2, y: s.y, w: sp.w, h: sp.h };
+    const leaf = game.leaves.find(l => {                           // REQ-42 : la feuille arrête la spore et s'abîme
+      const r = leafRect(l);
+      return l.hp > 0 && sr.x < r.x + r.w && sr.x + sr.w > r.x && sr.y < r.y + r.h && sr.y + sr.h > r.y;
+    });
+    if (leaf) { leaf.hp -= 1; continue; }
     const hit = Math.abs(s.x - game.shipX) < SHIP.radius + sp.w / 2 && Math.abs(s.y + sp.h / 2 - SHIP.y) < SHIP.radius + sp.h / 2;
     if (hit && game.protectMs === 0) {                             // REQ-37 : un niveau de lueur en moins
       game.lueur -= 1; game.protectMs = lu.protectMs;
@@ -412,6 +436,22 @@ function drawAmanite(a) {
   }
 }
 
+function drawLeaves() {
+  const lf = CONFIG.leaves, c = CONFIG.colors;
+  for (const l of game.leaves) {
+    if (l.hp <= 0) continue;
+    const x0 = l.x - lf.w / 2, x1 = l.x + lf.w / 2, y0 = lf.y, cy = lf.y + lf.h / 2, y1 = lf.y + lf.h;
+    ctx.beginPath();                                     // une feuille : deux courbes entre deux pointes
+    ctx.moveTo(x0, cy); ctx.quadraticCurveTo(l.x, y0 - lf.h * 0.5, x1, cy); ctx.quadraticCurveTo(l.x, y1 + lf.h * 0.5, x0, cy);
+    for (const [hx, hy, hr] of LOOK.leafHoles[Math.min(lf.hp - l.hp, LOOK.leafHoles.length - 1)]) {   // trous : de plus en plus nombreux
+      ctx.moveTo(l.x + hx * lf.w + hr * lf.w, cy + hy * lf.w); ctx.arc(l.x + hx * lf.w, cy + hy * lf.w, hr * lf.w, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = c.leaf[Math.max(0, Math.min(l.hp, c.leaf.length) - 1)]; ctx.fill('evenodd');
+    ctx.strokeStyle = c.leafVein; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0 + 4, cy); ctx.lineTo(x1 - 4, cy); ctx.stroke();
+  }
+}
+
 function drawMoth(t) {
   if (!game.moth) return;
   const m = CONFIG.moth, c = CONFIG.colors, x = game.moth.x, y = m.y;
@@ -498,6 +538,7 @@ function render(t) {
     for (const b of game.bullets) {
       ctx.beginPath(); ctx.ellipse(b.x + CONFIG.bullet.w / 2, b.y + CONFIG.bullet.h / 2, CONFIG.bullet.w / 2, CONFIG.bullet.h / 2, 0, 0, Math.PI * 2); ctx.fill();
     }
+    drawLeaves();
     drawMoth(t);
     drawSpores();
     drawShip(t);
@@ -541,8 +582,9 @@ window.__game = {
     mode: game.mode, score: game.score, wave: game.wave, stepMs: game.stepMs,
     shipX: game.shipX, bullets: game.bullets.length,
     lueur: game.lueur, invuln: game.protectMs,
+    leaves: game.leaves.map(l => ({ cx: l.x, hp: l.hp, y: CONFIG.leaves.y, w: CONFIG.leaves.w, h: CONFIG.leaves.h })),
     moth: game.moth && { x: game.moth.x, y: CONFIG.moth.y, dir: game.moth.dir },
-    popups: game.popups.map(p => ({ points: p.points, x: p.x, y: p.y })), spores: game.spores.map(s => ({ x: s.x, y: s.y })),
+    popups: game.popups.map(p => ({ points: p.points, x: p.x, y: p.y })), spores: game.spores.map(s => ({ id: s.id, x: s.x, y: s.y })),
     amanites: alive().map(a => Object.assign({ row: a.row, col: a.col }, rectOf(a)))
   })
 };

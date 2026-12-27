@@ -12,6 +12,7 @@ Un Space Invaders en forêt après la pluie, jouable au pouce sur téléphone et
 - Elle tire toute seule, une goutte de lumière à la fois. Elle retire 150 ms après que la goutte a touché une amanite ou quitté l'écran, donc un tir raté te ralentit.
 - Les amanites avancent en vague, descendent d'une ligne à chaque bord et accélèrent quand tu en élimines. Une ligne plus haute rapporte plus : 10, 20 ou 30 points.
 - Les amanites lâchent des spores, de la poussière gris-ocre qui tombe tout droit. Chaque spore qui touche la luciole lui retire un niveau de lueur : son halo rétrécit et s'assombrit, et les trois points sous le score se vident. Un court clignotement la protège après un coup.
+- Quatre feuilles protègent la luciole : une spore qui tombe dessus s'arrête et abîme la feuille, qui jaunit, se troue puis disparaît au bout de trois coups. Tes gouttes de lumière les traversent sans les abîmer, mais les amanites qui descendent les écrasent. Elles reviennent intactes à chaque vague et à chaque partie.
 - De temps en temps, une phalène traverse le haut de l'écran, attirée par ta lumière. Si une goutte la touche, tu gagnes 50, 100 ou 150 points. Elle ne fait aucun mal et ne rend pas de lueur.
 - Tu perds quand une amanite franchit la ligne du bas, juste au-dessus de la luciole, ou quand la luciole n'a plus de lueur. La lueur s'éteint, et un bouton Rejouer apparaît.
 - Quand l'appli passe en arrière-plan, la partie se met en pause. Touche l'écran pour reprendre.
