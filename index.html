@@ -31,8 +31,9 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.2.0-dev.7',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.3.0-dev.1',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
+  seed: null,                // REQ-46 : un nombre = hasard reproductible ; null = vrai hasard
   world: { width: 360, height: 640 },
   fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
   bullet: { speed: 560, w: 4, h: 12 },   // vitesse en unités par seconde
@@ -45,6 +46,16 @@ const CONFIG = {
     startStepMs: 500,                    // REQ-06
     speedupMs: 40, minStepMs: 150,       // REQ-08
     nextWaveReductionMs: 100, minWaveStepMs: 300  // REQ-13
+  },
+  lueur: {                   // REQ-34, REQ-35, REQ-37 : la lueur de la luciole
+    levels: 3,
+    haloScale: [0, 0.45, 0.7, 1],        // taille du halo selon les niveaux restants (0, 1, 2, 3)
+    haloAlpha: [0, 0.5, 0.75, 1],        // luminosité du halo selon les niveaux restants
+    protectMs: 1500, blinkMs: 120        // protection après un coup, et rythme du clignotement
+  },
+  spores: {                  // REQ-36
+    everyMs: 2000, waveReductionMs: 150, minEveryMs: 900,
+    max: 3, speed: 200, w: 6, h: 10
   },
   pointsByRow: [30, 20, 10], // REQ-11 : ligne du haut -> ligne du bas
   texts: {
@@ -61,6 +72,7 @@ const CONFIG = {
              titleY: 230, titleSize: 34, hintY: 470, hintSize: 18 },   // REQ-25
     overlay: { titleY: 250, titleSize: 30, subY: 292, subSize: 16 },   // pause et fin
     button: { y: 380, w: 200, h: 64, labelDy: 41, labelSize: 24 },     // REQ-17 : Rejouer, centré
+    lueurDots: { x: 16, y: 40, radius: 4, gap: 14 },                   // REQ-35 : niveaux restants, sous le score
     rotate: { sizeVmin: 6 }                                            // REQ-31 : taille du message (en % du petit côté)
   },
   look: {                    // formes dessinées en code (proportions de la taille d'une amanite)
@@ -74,7 +86,7 @@ const CONFIG = {
     rows: ['#9a5bd0', '#e8902a', '#d8312f'],
     dots: '#ffffff', stem: '#e9dcc3', bullet: '#f4e27a', glow: '#f4e27a',
     text: '#e6f2ee', dim: '#8fb0a8', bgTop: '#0b2230', bgBottom: '#06121a', moss: '#0f3a2e',
-    core: '#fff6bd', shade: 'rgba(6,18,26,0.7)', rain: 'rgba(127,208,192,0.18)'
+    spore: '#a89a78', core: '#fff6bd', shade: 'rgba(6,18,26,0.7)', rain: 'rgba(127,208,192,0.18)'
   }
 };
 
@@ -99,6 +111,12 @@ document.body.appendChild(rotateEl);
 const coarse = window.matchMedia('(pointer: coarse)');
 let rotateNeeded = false;
 
+// REQ-46 : hasard reproductible si une graine est donnée (générateur mulberry32)
+function mulberry32(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const rand = CONFIG.seed == null ? Math.random : mulberry32(CONFIG.seed);
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 let scale = 1;
@@ -109,7 +127,8 @@ const game = {
   score: 0, wave: 1,
   stepMs: CONFIG.wave.startStepMs, stepTimer: 0, fireTimer: 0,
   dir: 1, offX: 0, offY: 0,
-  amanites: [], bullets: [],
+  amanites: [], bullets: [], spores: [], sporeTimer: 0,
+  lueur: CONFIG.lueur.levels, protectMs: 0,
   shipX: W / 2
 };
 let anchor = null;           // { id, touchX, shipX } : mouvement relatif (REQ-01)
@@ -127,13 +146,14 @@ function spawnWave() {
   game.offX = 0; game.offY = 0; game.dir = 1;
   game.stepTimer = 0;
   game.stepMs = waveStartStepMs(game.wave);
-  game.bullets = [];
+  game.bullets = []; game.spores = []; game.sporeTimer = 0;
 }
 
 function startGame() {     // REQ-18 : partie neuve
   game.score = 0; game.wave = 1;
   game.fireTimer = 0;
   game.shipX = W / 2;
+  game.lueur = CONFIG.lueur.levels; game.protectMs = 0;
   spawnWave();
   game.mode = 'playing';
 }
@@ -200,6 +220,41 @@ function updateBullets(dt) {
   game.bullets = keep;
 }
 
+function sporeEveryMs() {
+  const sp = CONFIG.spores;
+  return Math.max(sp.minEveryMs, sp.everyMs - sp.waveReductionMs * (game.wave - 1));
+}
+
+// REQ-36 : l'amanite la plus basse d'une colonne tirée au hasard lâche une spore
+function dropSpore() {
+  const cols = [...new Set(alive().map(a => a.col))].sort((p, q) => p - q);
+  if (!cols.length || game.spores.length >= CONFIG.spores.max) return;
+  const col = cols[Math.floor(rand() * cols.length)];
+  const low = alive().filter(a => a.col === col).reduce((p, q) => (q.row > p.row ? q : p));
+  const r = rectOf(low);
+  game.spores.push({ x: r.x + r.w / 2, y: r.y + r.h });
+}
+
+function updateSpores(dt) {
+  const sp = CONFIG.spores, lu = CONFIG.lueur;
+  if (game.protectMs > 0) game.protectMs = Math.max(0, game.protectMs - dt);
+  const keep = [];
+  for (const s of game.spores) {
+    s.y += sp.speed * dt / 1000;
+    if (s.y > H) continue;                                         // REQ-37 : sortie par le bas, sans effet
+    const hit = Math.abs(s.x - game.shipX) < SHIP.radius + sp.w / 2 && Math.abs(s.y + sp.h / 2 - SHIP.y) < SHIP.radius + sp.h / 2;
+    if (hit && game.protectMs === 0) {                             // REQ-37 : un niveau de lueur en moins
+      game.lueur -= 1; game.protectMs = lu.protectMs;
+      if (game.lueur <= 0) { endGame(); return; }                  // REQ-38
+      continue;                                                    // la spore disparaît
+    }
+    keep.push(s);                                                  // protégée : la spore traverse
+  }
+  game.spores = keep;
+  game.sporeTimer += dt;
+  if (game.sporeTimer >= sporeEveryMs()) { game.sporeTimer = 0; dropSpore(); }
+}
+
 function update(dt) {
   if (game.mode !== 'playing') return;
   // REQ-28 : une seule goutte à l'écran
@@ -213,6 +268,8 @@ function update(dt) {
     }
   }
   updateBullets(dt);
+  updateSpores(dt);
+  if (game.mode !== 'playing') return;
   game.stepTimer += dt;
   while (game.stepTimer >= game.stepMs && game.mode === 'playing') {
     game.stepTimer -= game.stepMs;
@@ -310,10 +367,28 @@ function drawAmanite(a) {
   }
 }
 
+function drawSpores() {
+  const sp = CONFIG.spores;
+  ctx.fillStyle = CONFIG.colors.spore;
+  for (const s of game.spores) { ctx.beginPath(); ctx.ellipse(s.x, s.y + sp.h / 2, sp.w / 2, sp.h / 2, 0, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// REQ-35 : un point lumineux par niveau de lueur, sous le score
+function drawLueurDots() {
+  const d = LAY.lueurDots, c = CONFIG.colors;
+  for (let i = 0; i < CONFIG.lueur.levels; i++) {
+    ctx.beginPath(); ctx.arc(d.x + i * d.gap, d.y, d.radius, 0, Math.PI * 2);
+    if (i < game.lueur) { ctx.fillStyle = c.glow; ctx.fill(); }
+    else { ctx.strokeStyle = c.dim; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+}
+
 function drawShip(t) {
-  const ff = LOOK.firefly;
+  const ff = LOOK.firefly, lu = CONFIG.lueur;
+  if (game.protectMs > 0 && Math.floor(game.protectMs / lu.blinkMs) % 2 === 1) return;   // REQ-37 : clignote
   const flick = 1 - ff.flickerAlpha + ff.flickerAlpha * Math.sin(t / ff.flickerMs);
-  glow(game.shipX, SHIP.y, SHIP.radius * ff.glowRadius, ff.glowAlpha * flick);
+  const lv = Math.max(0, Math.min(game.lueur, lu.haloScale.length - 1));
+  if (lu.haloScale[lv] > 0) glow(game.shipX, SHIP.y, SHIP.radius * ff.glowRadius * lu.haloScale[lv], ff.glowAlpha * flick * lu.haloAlpha[lv]);   // REQ-35
   ctx.fillStyle = CONFIG.colors.core;
   ctx.beginPath(); ctx.arc(game.shipX, SHIP.y, SHIP.radius * ff.coreRadius, 0, Math.PI * 2); ctx.fill();
 }
@@ -358,7 +433,9 @@ function render(t) {
     for (const b of game.bullets) {
       ctx.beginPath(); ctx.ellipse(b.x + CONFIG.bullet.w / 2, b.y + CONFIG.bullet.h / 2, CONFIG.bullet.w / 2, CONFIG.bullet.h / 2, 0, 0, Math.PI * 2); ctx.fill();
     }
+    drawSpores();
     drawShip(t);
+    drawLueurDots();
     text(tx.score + ' ' + game.score, LAY.score.x, LAY.score.y, LAY.score.size, c.text, 'left');      // REQ-12
     if (game.mode === 'paused') drawOverlay(tx.pause, tx.tapToResume);
     if (game.mode === 'over') {                                   // REQ-17
@@ -396,6 +473,7 @@ window.__game = {
   getState: () => ({
     mode: game.mode, score: game.score, wave: game.wave, stepMs: game.stepMs,
     shipX: game.shipX, bullets: game.bullets.length,
+    lueur: game.lueur, invuln: game.protectMs, spores: game.spores.map(s => ({ x: s.x, y: s.y })),
     amanites: alive().map(a => Object.assign({ row: a.row, col: a.col }, rectOf(a)))
   })
 };
