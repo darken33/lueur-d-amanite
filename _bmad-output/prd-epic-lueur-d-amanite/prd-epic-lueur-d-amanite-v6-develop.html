@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur d'Amanite — la suite : develop</title>
+<style>
+  :root{
+    --bg:#06121a; --bg2:#0b2230; --ink:#e6f2ee; --dim:#8fb0a8;
+    --glow:#f4e27a; --cap:#d8312f; --moss:#2f6b54; --card:#0e2a38d9; --new:#7fe0a8; --old:#e08a8a; --blue:#9ec7ff; --warn:#e8902a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);font-family:Georgia,"Iowan Old Style",serif;line-height:1.55;
+    background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);min-height:100vh;overflow-x:hidden}
+  .rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .rain i{position:absolute;top:-10%;width:1px;height:60px;background:linear-gradient(transparent,#7fd0c044);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(125vh)}}
+  .fly{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px 4px #f4e27a88;z-index:0;
+    animation:drift ease-in-out infinite alternate,blink 3s ease-in-out infinite}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+  @keyframes blink{50%{opacity:.25}}
+  main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 16px 96px}
+  header{text-align:center;padding:64px 0 16px}
+  header svg{width:min(300px,80%);height:auto}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin:.2em 0 0;text-shadow:0 0 24px #f4e27a55}
+  .promise{color:var(--glow);font-style:italic;font-size:1.1rem;margin:.4em 0 0}
+  .meta{color:var(--dim);font-size:.85rem;margin-top:.8rem;font-family:ui-monospace,Menlo,monospace}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 0}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid #2f6b5488;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  nav a:hover{border-color:var(--glow);color:var(--glow)}
+  h2{font-size:1.2rem;color:var(--glow);margin:52px 0 14px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+  h3{font-size:1rem;color:var(--dim);margin:24px 0 8px;font-weight:normal}
+  .card{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:16px 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--glow);white-space:nowrap}
+  .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:.72rem;border-radius:99px;padding:1px 9px;margin-right:6px;color:var(--bg)}
+  .t-new{background:var(--new)} .t-chg{background:var(--glow)} .t-dec{background:var(--blue)} .t-no{background:var(--old)} .t-mid{background:var(--warn)}
+  .quote{font-style:italic;color:#cfe5df;margin:.4em 0 0}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who .ico{font-size:1.8rem}.who span{color:var(--dim);font-size:.85rem;display:block}
+  .tl{display:flex;flex-direction:column;border-left:2px solid #2f6b54;margin-left:10px}
+  .tl .step{position:relative;padding:0 0 20px 22px}
+  .tl .step::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px #f4e27a88}
+  .tl .step.now::before{background:var(--new);box-shadow:0 0 12px #7fe0a8aa}
+  .tl .step b{display:block}
+  .tl .step small{color:var(--dim);font-family:ui-monospace,monospace}
+  .stat{display:flex;gap:14px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:130px;text-align:center;background:var(--card);border-radius:14px;padding:14px;border:1px solid #2f6b5466}
+  .stat big{display:block;font-size:1.8rem;color:var(--glow);font-family:ui-monospace,monospace}
+  .stat small{color:var(--dim)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.85rem;color:var(--ink);background:transparent;border:1px solid #2f6b54;border-radius:99px;padding:4px 14px;cursor:pointer}
+  .filters button.on{background:var(--glow);color:var(--bg);border-color:var(--glow)}
+  .find{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .find summary{cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;list-style:none}
+  .find summary::-webkit-details-marker{display:none}
+  .find summary b{flex:1;font-weight:normal}
+  .find summary::after{content:"+";color:var(--dim);font-size:1.2rem}
+  .find[open] summary::after{content:"–"}
+  .find .body{padding:0 16px 14px;border-top:1px solid #2f6b5444}
+  .find .body p{margin:.7em 0 0}
+  .find .body span.k{color:var(--glow);font-family:ui-monospace,monospace;font-size:.8rem;display:block;margin-bottom:2px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #2f6b5444}
+  th{color:var(--glow);font-weight:normal}
+  .chart{background:var(--card);border:1px solid #2f6b5466;border-radius:14px;padding:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--dim)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  footer{text-align:center;color:var(--dim);margin-top:64px;font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){.rain,.fly,svg *{animation:none!important}}
+
+  .tl .step small{display:block;margin-bottom:2px}
+  .pill{display:inline-block;font-family:ui-monospace,monospace;font-size:.78rem;border:1px solid #2f6b54;border-radius:8px;padding:2px 10px;color:var(--glow);margin:2px 4px 2px 0}
+  .done td:first-child{color:var(--new)} .todo td:first-child{color:var(--warn)}
+  .url{font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all}
+  .twin{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.twin{grid-template-columns:1fr}}
+  .twin .card b{color:var(--glow)}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"></div>
+<main>
+<header>
+  <svg viewBox="0 0 300 150" role="img" aria-label="Une luciole entre deux sentiers qui se séparent">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e27a"/><stop offset="1" stop-color="#f4e27a00"/></radialGradient></defs>
+    <path d="M150 140 C150 100 150 90 150 78 C150 60 90 56 50 20" stroke="#2f6b54" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M150 78 C150 60 210 56 250 20" stroke="#e8902a" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 9"/>
+    <text x="38" y="14" fill="#8fb0a8" font-size="12" font-family="ui-monospace,monospace">main</text>
+    <text x="232" y="14" fill="#e8902a" font-size="12" font-family="ui-monospace,monospace">develop</text>
+    <circle cx="150" cy="90" r="22" fill="url(#g)"><animate attributeName="r" values="16;26;16" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="90" r="5" fill="#fff6bd"><animate attributeName="cx" values="150;196;150;104;150" dur="9s" repeatCount="indefinite"/><animate attributeName="cy" values="90;64;90;64;90" dur="9s" repeatCount="indefinite"/></circle>
+  </svg>
+  <h1>Lueur d'Amanite</h1>
+  <p class="promise">Après l'atelier : deux versions, un seul site.</p>
+  <p class="meta">Version 6 · séance de travail en équipe · 27 décembre 2026 · pas chronométrée</p>
+  <nav><a href="#deux">Deux versions</a><a href="#faits">Les points traités</a><a href="#restes">Ce qui reste</a><a href="#surprises">Les surprises</a><a href="#etat">État</a></nav>
+</header>
+
+<h2>Ce qui s'est passé</h2>
+<div class="card"><div class="tl">
+  <div class="step"><b>Les accords de Fifi</b><small>documents</small>Les « elle » deviennent des « il ». Trois phrases corrigées, une note de mémoire pour la suite.</div>
+  <div class="step"><b>Une branche de départ pour l'atelier</b><small>atelier-depart</small>Le jeu, les productions, le chrono et les présentations disparaissent. Il reste BMAD seul, avec un README pour les participants.</div>
+  <div class="step"><b>Deux versions du jeu sur un seul site</b><small>main + develop</small>Un workflow GitHub Actions publie les deux. Service worker corrigé en 0.1.4 pour que leurs caches ne s'effacent pas.</div>
+  <div class="step now"><b>Trois points de la revue de code corrigés sur develop</b><small>6 · 7 · 9</small>Chacun : la spec d'abord, puis le code, puis la vérification.</div>
+</div></div>
+
+<h2 id="deux">Deux versions, une adresse chacune</h2>
+<div class="twin">
+  <div class="card"><b>main · 0.1.4</b><p>La version publiée de l'atelier.</p><p class="url">darken33.github.io/lueur-d-amanite/</p><span class="pill">icône bleu-vert</span><span class="pill">« Lueur d'Amanite »</span></div>
+  <div class="card"><b>develop · 0.2.0-dev.3</b><p>Les évolutions en cours.</p><p class="url">darken33.github.io/lueur-d-amanite/develop/</p><span class="pill" style="color:#e8902a;border-color:#e8902a">icône orange « DEV »</span><span class="pill">« Lueur d'Amanite (dev) »</span></div>
+</div>
+<p style="color:var(--dim)">Les deux s'installent côte à côte sur le téléphone, car chacune a son nom, son icône, sa couleur et son propre préfixe de cache. Ce dernier point demande une règle du service worker : chaque version ne supprime que les caches de son préfixe.</p>
+
+<h2 id="faits">Les points de la revue traités sur develop</h2>
+<div class="grid">
+  <div class="card"><b><span class="id">n° 6</span> · la version écrite deux fois</b><p class="quote">« Je n'ai pas pu en faire une seule source. »</p><p>La revue disait trois endroits, c'était deux. Le service worker doit changer d'octets pour que les téléphones voient la mise à jour. Alors, un contrôle : <span class="id">REQ-29</span>, un script <span class="id">check-version.sh</span>, et la publication échoue si les deux numéros diffèrent. Vérifié en vrai sur GitHub : « OK (main) 0.1.4 », « OK (develop) 0.2.0-dev.3 ».</p></div>
+  <div class="card"><b><span class="id">n° 7</span> · des valeurs hors de CONFIG</b><p class="quote">« Il y avait plus que ce que la revue disait. »</p><p>Positions, tailles de texte, couleurs, pluie, proportions des amanites et halo de la luciole entrent dans le bloc de réglages. <span class="id">INV-2</span> dit maintenant que la présentation est aussi un réglage, et nomme ses deux exceptions : le pas fixe de 60 images par seconde et les garde-fous de la boucle.</p></div>
+  <div class="card"><b><span class="id">n° 9</span> · le doublon de la spec</b><p class="quote">« La plus simple. »</p><p>« Tests » et « Test » deviennent une seule ligne, sans rien perdre de la précision « sur un vrai téléphone ».</p></div>
+</div>
+
+<h2 id="restes">Ce qui reste</h2>
+<div class="card" style="padding:0"><table>
+  <tr><th>#</th><th>Point de la revue</th><th>Gravité</th></tr>
+  <tr class="todo"><td class="id">3</td><td>REQ-14 ne se déclenche jamais seule (défaite au contact)</td><td>Moyenne</td></tr>
+  <tr class="todo"><td class="id">4</td><td>Un second doigt prend la main sur la luciole</td><td>Moyenne</td></tr>
+  <tr class="todo"><td class="id">5</td><td>Le paysage rétrécit le jeu</td><td>Faible</td></tr>
+  <tr class="todo"><td class="id">8</td><td>Service worker « cache d'abord » : une version cassée reste sur les téléphones</td><td>Faible</td></tr>
+  <tr class="done"><td class="id">6 · 7 · 9</td><td>Traités sur develop</td><td>—</td></tr>
+</table></div>
+<p style="color:var(--dim)">Il reste aussi les questions de l'anti-consensus qui touchent le jeu : le trou du x=80, la règle « une seule goutte » vue par un débutant, et trois cas sans test dédié.</p>
+
+<h2 id="surprises">Ce que la séance a montré</h2>
+<div class="grid">
+  <div class="card"><b>Une règle de protection peut bloquer un déploiement correct</b><br>Le premier déploiement de develop a été refusé : l'environnement GitHub Pages n'autorisait que main. Une règle à élargir, pas un défaut du workflow.</div>
+  <div class="card"><b>Une affirmation fausse, corrigée</b><br>Les souvenirs HTML étaient annoncés comme servis par Pages. L'adresse renvoie 404, car Pages ignore les dossiers qui commencent par « _ ». On les projette depuis le disque.</div>
+  <div class="card"><b>Un test intermittent a une cause</b><br>La cadence de tir (REQ-03) échouait de temps en temps. Le test laisse tourner l'horloge réelle pendant qu'il avance l'horloge simulée : sous charge, des millisecondes s'ajoutent. Pas encore corrigé.</div>
+  <div class="card"><b>Comparer deux rendus demande d'abord de mesurer le bruit</b><br>Deux lancements de main donnent déjà des images différentes. Il a fallu comparer l'écart au bruit. La pause reste peu concluante.</div>
+</div>
+
+<h2 id="etat">État à la fin de la séance</h2>
+<div class="stat">
+  <div><big>2</big><small>versions en ligne</small></div>
+  <div><big>3</big><small>points de la revue traités</small></div>
+  <div><big>4</big><small>points restants</small></div>
+  <div><big>27/27</big><small>contrôles, à l'intermittence près</small></div>
+</div>
+<div class="card" style="margin-top:14px"><b>Pas encore fait</b>
+<p>Installer les deux icônes côte à côte sur le téléphone. Faire de la branche <span class="id">atelier-depart</span> la branche par défaut, avant l'atelier si la proposition est retenue. Reporter les corrections de develop dans main.</p></div>
+
+<footer>Chaque évolution passe par la spec avant le code. 🍄</footer>
+</main>
+<script>
+const rain=document.querySelector(".rain");
+for(let i=0;i<50;i++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.animationDuration=(1.2+Math.random()*1.6)+"s";d.style.animationDelay=(-Math.random()*3)+"s";d.style.opacity=.2+Math.random()*.5;rain.appendChild(d)}
+for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fly";f.style.left=Math.random()*95+"%";f.style.top=(20+Math.random()*70)+"%";
+  f.style.animationDuration=(5+Math.random()*6)+"s,"+(2+Math.random()*3)+"s";f.style.animationDelay=(-Math.random()*5)+"s";document.body.appendChild(f)}
+</script>
+</body>
+</html>
