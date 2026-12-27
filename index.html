@@ -30,7 +30,7 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.2.0-dev.5',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.2.0-dev.6',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
   world: { width: 360, height: 640 },
   fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
@@ -49,7 +49,8 @@ const CONFIG = {
   texts: {
     title: "Lueur d'Amanite", tapToPlay: 'touche pour jouer',
     over: "la lueur s'éteint", replay: 'Rejouer', pause: 'pause', tapToResume: 'touche pour reprendre',
-    score: 'score'           // préfixe du score affiché (REQ-12, REQ-17)
+    score: 'score',          // préfixe du score affiché (REQ-12, REQ-17)
+    rotate: 'tourne ton téléphone'   // REQ-31 : message en paysage sur écran tactile
   },
   font: 'Georgia, "Iowan Old Style", serif',
   layout: {                  // positions (unités de la zone 360 x 640) et tailles de texte
@@ -58,7 +59,8 @@ const CONFIG = {
     start: { glowY: 330, glowRadius: 70, glowPulse: 8, glowPulseMs: 400, glowAlpha: 0.6, dotRadius: 6,
              titleY: 230, titleSize: 34, hintY: 470, hintSize: 18 },   // REQ-25
     overlay: { titleY: 250, titleSize: 30, subY: 292, subSize: 16 },   // pause et fin
-    button: { y: 380, w: 200, h: 64, labelDy: 41, labelSize: 24 }      // REQ-17 : Rejouer, centré
+    button: { y: 380, w: 200, h: 64, labelDy: 41, labelSize: 24 },     // REQ-17 : Rejouer, centré
+    rotate: { sizeVmin: 6 }                                            // REQ-31 : taille du message (en % du petit côté)
   },
   look: {                    // formes dessinées en code (proportions de la taille d'une amanite)
     stem: { x: 0.36, y: 0.5, w: 0.28, h: 0.5 },
@@ -85,6 +87,16 @@ const LAY = CONFIG.layout, LOOK = CONFIG.look;
 const BUTTON = { x: W / 2 - LAY.button.w / 2, y: LAY.button.y, w: LAY.button.w, h: LAY.button.h };
 const GLOW_RGB = CONFIG.colors.glow.match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16)).join(',');
 const STEP_MS = 1000 / 60;   // pas fixe à 60 images par seconde
+
+// REQ-31 : message plein écran, affiché en paysage sur un écran tactile
+const rotateEl = document.createElement('div');
+rotateEl.id = 'rotate';
+rotateEl.textContent = CONFIG.texts.rotate;
+rotateEl.style.cssText = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;z-index:10;'
+  + `background:${CONFIG.colors.bgBottom};color:${CONFIG.colors.glow};font:${LAY.rotate.sizeVmin}vmin ${CONFIG.font};padding:0 1em`;
+document.body.appendChild(rotateEl);
+const coarse = window.matchMedia('(pointer: coarse)');
+let rotateNeeded = false;
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -244,6 +256,9 @@ window.addEventListener('pagehide', pauseIfPlaying);
 
 /* ------------------------------ dessin ------------------------------ */
 function resize() {
+  rotateNeeded = coarse.matches && window.innerWidth > window.innerHeight;   // REQ-31
+  rotateEl.style.display = rotateNeeded ? 'flex' : 'none';
+  if (rotateNeeded) pauseIfPlaying();
   scale = Math.min(window.innerWidth / W, window.innerHeight / H);
   const dpr = window.devicePixelRatio || 1;
   canvas.style.width = W * scale + 'px';
@@ -253,6 +268,7 @@ function resize() {
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
 
 function glow(x, y, r, a) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);

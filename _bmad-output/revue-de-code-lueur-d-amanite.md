@@ -15,21 +15,21 @@ Le plantage n'était pas visible sur le Samsung S24 de Fifi : son navigateur gè
 
 ## Restent à traiter
 
-Classés par ordre d'importance. Les points 3, 4, 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
+Classés par ordre d'importance. Les points 3, 4, 5, 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
 
 | # | Constat | Gravité | Pourquoi ça compte | Piste |
 |---|---|---|---|---|
-| 5 | **Le paysage rétrécit le jeu** au lieu de rester en portrait | Faible | REQ-23 dit « shall s'afficher en portrait ». Installée, la PWA est verrouillée en portrait. Dans le navigateur, non | Afficher un message « tourne ton téléphone » en paysage, ou accepter l'écart |
 | 8 | **Service worker en « cache d'abord »** : une version cassée reste sur les téléphones jusqu'à la mise à jour du cache | Faible | Une erreur de déploiement est longue à rattraper. Aucune politique de contenu sur la page non plus | Avertir l'utilisateur qu'une mise à jour existe, ajouter une politique de contenu |
 
 ## Traités sur la branche `develop`
 
-Ces cinq points ont été corrigés après la revue, dans la version `0.2.0-dev.5` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
+Ces six points ont été corrigés après la revue, dans la version `0.2.0-dev.6` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
 
 | # | Constat | Ce qui a été fait | Preuve |
 |---|---|---|---|
 | 3 | REQ-14 (défaite au contact) ne se déclenche jamais seule | Décision de Fifi après mesure : **REQ-14 est retirée** (le numéro n'est pas réutilisé). On perd seulement en franchissant la ligne du bas. REQ-16 est reformulée : plusieurs amanites qui franchissent la ligne dans la même image donnent un seul écran de fin. UJ-2, la liste des défaites et le README sont à jour. Mesuré avant de décider : descendre la ligne ne changeait la durée d'une partie que de 0 à 3 s, donc la suppression ne change pas la difficulté | Test : sur 3 positions, la partie finit exactement quand le bas des amanites atteint la ligne (538 puis 578 pour 542), et `endGame` n'est appelé qu'une fois. Cas de plusieurs amanites ensemble : un seul game over |
 | 4 | Un second doigt prend la main sur la luciole | Nouvelle exigence REQ-30 : tant qu'un doigt pilote la luciole, les autres sont ignorés ; quand il est levé, la luciole reste en place jusqu'à un nouveau toucher. Les commandes sont aussi libérées sur `pointercancel` et `lostpointercapture`, pour qu'elles ne restent jamais bloquées | Test écrit avant la correction : 6 contrôles sur 8 échouaient. Après : 8/8, avec des événements synthétiques et avec de vrais événements tactiles à deux doigts envoyés par le navigateur. Pas encore testé avec de vrais doigts sur un téléphone |
+| 5 | Le paysage rétrécit le jeu au lieu de rester en portrait | Décision de Fifi : message et pause sur téléphone. Nouvelle exigence REQ-31 : sur un écran tactile en paysage, la partie se met en pause et la page affiche « tourne ton téléphone » ; au retour en portrait on retrouve l'écran de pause, un toucher reprend. Sur ordinateur, rien ne change | Test écrit avant le code : 3 contrôles sur 7 échouaient, 7/7 après (téléphone simulé en portrait puis paysage, ordinateur large). Rendu du message vérifié sur capture. Pas encore testé en tournant un vrai téléphone |
 | 6 | La version est écrite à deux endroits (`index.html` et le nom du cache dans `sw.js`) | Elle reste écrite aux deux endroits, car `sw.js` doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour. Nouvelle exigence REQ-29, script `check-version.sh`, et le workflow de publication échoue si les deux numéros diffèrent | Script testé sur un cas qui concorde et un cas qui diverge (code retour 1). Le contrôle a tourné sur GitHub au premier push de `develop` : « OK (main) 0.1.4 » et « OK (develop) 0.2.0-dev.3 » |
 | 7 | Des valeurs de présentation hors du bloc `CONFIG` | INV-2 étendue dans la spec à la présentation (positions, tailles de texte, textes, couleurs, proportions des formes). Le code lit `CONFIG.layout`, `CONFIG.look`, `CONFIG.font` et de nouvelles couleurs. Restent hors du bloc : le pas fixe de 60 images par seconde et les garde-fous de la boucle | Déplacer le bouton ou changer la couleur du point lumineux dans `CONFIG` change le jeu. Rendu identique à `main` au bruit près, sauf la pause (comparaison peu concluante) |
 | 9 | Spec : doublon « Tests » / « Test » | Les deux lignes sont fusionnées en une | Lecture de la spec |

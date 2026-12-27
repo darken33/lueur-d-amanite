@@ -95,6 +95,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 
 ### Écrans et affichage
 - **REQ-23 — Portrait :** Le jeu shall s'afficher en portrait, avec une zone de jeu au format 9 sur 16.
+- **REQ-31 — Paysage sur écran tactile :** WHILE l'écran d'un appareil tactile est en paysage, le jeu shall mettre la partie en pause et afficher le message « tourne ton téléphone » sur toute la page, sans tenir compte des touchers. WHEN l'appareil revient en portrait, le jeu shall retrouver l'écran de pause de REQ-22. Sur un appareil à souris, le jeu ne change rien en paysage.
 - **REQ-24 — Pas de défilement :** WHILE une partie est en cours, le jeu shall empêcher les gestes du joueur de faire défiler la page.
 - **REQ-25 — Écran de démarrage :** WHEN le jeu se lance, le jeu shall afficher un écran de démarrage avec le titre « Lueur d'Amanite » et démarrer la partie au premier toucher.
 - **REQ-26 — Couleur par ligne :** Le jeu shall afficher les amanites de chaque ligne dans une couleur différente.
@@ -114,6 +115,8 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 | Cas | Comportement |
 |---|---|
 | Le doigt sort de l'écran | La luciole reste à sa dernière position (REQ-01) |
+| Un téléphone passe en paysage pendant la partie | Pause et message « tourne ton téléphone » ; retour en portrait : écran de pause, un toucher reprend (REQ-31, REQ-22) |
+| Une fenêtre d'ordinateur est plus large que haute | Le jeu reste jouable, rétréci (REQ-31) |
 | Un deuxième doigt se pose pendant la partie | Il est ignoré, le premier doigt garde la luciole (REQ-30) |
 | Le premier doigt est levé alors qu'un deuxième reste posé | La luciole reste en place ; un nouveau toucher reprend la main (REQ-30) |
 | Plusieurs amanites franchissent la ligne dans la même image | Un seul game over (REQ-16) |
@@ -151,7 +154,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 | Exigence | Histoire |
 |---|---|
 | INV-1, INV-2 | S1 |
-| REQ-01 à REQ-13, REQ-21 à REQ-28, REQ-30 | S1 |
+| REQ-01 à REQ-13, REQ-21 à REQ-28, REQ-30, REQ-31 | S1 |
 | REQ-15 à REQ-18 (REQ-14 retirée) | S2 |
 | REQ-19, REQ-20, REQ-29 | S3 |
 
