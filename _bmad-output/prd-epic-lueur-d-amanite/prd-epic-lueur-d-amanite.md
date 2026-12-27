@@ -39,7 +39,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 - **Qui :** les participants d'un atelier Devoxx France de 3 heures, et Fifi qui le teste. Le jeu sert de support pour comprendre la méthode.
 - **Univers :** forêt après la pluie. Ennemis : amanites tue-mouches en vague. Joueur : une luciole. Tirs : gouttes de lumière.
 - **Contrôle :** un seul pouce, déplacement horizontal. Tir automatique, une seule goutte à l'écran : la luciole retire 150 ms après la disparition de la précédente.
-- **Défaite :** une amanite touche la luciole, ou franchit la ligne du bas. Écran de fin : « la lueur s'éteint », score, bouton Rejouer.
+- **Défaite :** une amanite franchit la ligne du bas (invisible, une hauteur d'amanite au-dessus de la luciole). Écran de fin : « la lueur s'éteint », score, bouton Rejouer.
 - **Hors périmètre (options) :** boucliers, son, soucoupe bonus, script de test automatique.
 - **Stakes :** loisir et atelier. Les valeurs de réglage sont des points de départ, à ajuster sur téléphone.
 
@@ -57,7 +57,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 4. La vague touche un bord, descend d'une ligne et repart dans l'autre sens. Chaque amanite éliminée accélère la vague (REQ-07, REQ-08).
 5. Elle élimine la dernière amanite. Une nouvelle vague apparaît, un peu plus rapide, et le score est conservé (REQ-13).
 
-**UJ-2 — La lueur s'éteint.** Une amanite touche la luciole ou franchit la ligne du bas (REQ-14, REQ-15).
+**UJ-2 — La lueur s'éteint.** Une amanite franchit la ligne du bas (REQ-15).
 1. Le jeu affiche « la lueur s'éteint », le score final et un gros bouton Rejouer (REQ-17).
 2. Fifi appuie sur Rejouer. Une partie neuve commence avec le score à 0 (REQ-18).
 
@@ -87,9 +87,9 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 - **REQ-12 — Affichage du score :** WHILE une partie est en cours, le jeu shall afficher le score courant, en petit, en haut à gauche de l'écran.
 
 ### Défaite et reprise
-- **REQ-14 — Défaite au contact :** IF une amanite touche la luciole, THEN le jeu shall terminer la partie.
+- **REQ-14 — Retirée.** La défaite au contact de la luciole n'existe plus. La ligne du bas est au-dessus de la luciole : le contact ne pouvait jamais se produire seul. Décision de Fifi après la revue de code. Le numéro n'est pas réutilisé.
 - **REQ-15 — Défaite à la ligne :** IF une amanite franchit la ligne du bas, THEN le jeu shall terminer la partie. La ligne est invisible et placée une hauteur d'amanite au-dessus de la luciole.
-- **REQ-16 — Un seul game over :** IF les conditions de REQ-14 et de REQ-15 se produisent dans la même image, THEN le jeu shall afficher un seul écran de fin.
+- **REQ-16 — Un seul game over :** IF plusieurs amanites franchissent la ligne dans la même image, THEN le jeu shall afficher un seul écran de fin.
 - **REQ-17 — Écran de fin :** WHEN la partie se termine, le jeu shall afficher le texte « la lueur s'éteint », le score final et un bouton Rejouer.
 - **REQ-18 — Rejouer :** WHEN le joueur appuie sur le bouton Rejouer, le jeu shall démarrer une partie avec le score à 0, la vague initiale et le délai de pas de départ.
 
@@ -116,7 +116,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 | Le doigt sort de l'écran | La luciole reste à sa dernière position (REQ-01) |
 | Un deuxième doigt se pose pendant la partie | Il est ignoré, le premier doigt garde la luciole (REQ-30) |
 | Le premier doigt est levé alors qu'un deuxième reste posé | La luciole reste en place ; un nouveau toucher reprend la main (REQ-30) |
-| Contact et franchissement de la ligne dans la même image | Un seul game over (REQ-16) |
+| Plusieurs amanites franchissent la ligne dans la même image | Un seul game over (REQ-16) |
 | La vague atteint le minimum de délai (150 ms) | Le délai ne descend plus (REQ-08) |
 | Une goutte touche deux amanites dans la même image | La goutte élimine la première touchée en montant et disparaît (REQ-09) |
 | L'appli passe en arrière-plan | La partie se met en pause (REQ-21) |
@@ -152,7 +152,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 |---|---|
 | INV-1, INV-2 | S1 |
 | REQ-01 à REQ-13, REQ-21 à REQ-28, REQ-30 | S1 |
-| REQ-14 à REQ-18 | S2 |
+| REQ-15 à REQ-18 (REQ-14 retirée) | S2 |
 | REQ-19, REQ-20, REQ-29 | S3 |
 
 Aucune exigence n'est sans histoire.

@@ -11,7 +11,7 @@ Un Space Invaders en forêt après la pluie, jouable au pouce sur téléphone et
 - Pose un pouce n'importe où sur l'écran et glisse : la luciole bouge du même écart que ton doigt, à l'horizontale.
 - Elle tire toute seule, une goutte de lumière à la fois. Elle retire 150 ms après que la goutte a touché une amanite ou quitté l'écran, donc un tir raté te ralentit.
 - Les amanites avancent en vague, descendent d'une ligne à chaque bord et accélèrent quand tu en élimines. Une ligne plus haute rapporte plus : 10, 20 ou 30 points.
-- Tu perds quand une amanite touche la luciole ou franchit la ligne du bas. La lueur s'éteint, et un bouton Rejouer apparaît.
+- Tu perds quand une amanite franchit la ligne du bas, juste au-dessus de la luciole. La lueur s'éteint, et un bouton Rejouer apparaît.
 - Quand l'appli passe en arrière-plan, la partie se met en pause. Touche l'écran pour reprendre.
 
 ## Installer sur un téléphone
