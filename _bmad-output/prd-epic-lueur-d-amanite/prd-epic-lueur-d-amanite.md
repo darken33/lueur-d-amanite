@@ -109,12 +109,15 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 - **REQ-19 — PWA installable :** Le jeu shall être installable sur l'écran d'accueil d'un téléphone, avec une icône et un écran de démarrage.
 - **REQ-20 — Lancement hors ligne :** WHILE l'appareil est hors ligne, le jeu shall se lancer depuis les fichiers déjà installés.
 - **REQ-29 — Version cohérente :** IF le numéro de version du jeu diffère de celui du nom du cache hors ligne, THEN la publication shall échouer avant de mettre le jeu en ligne.
+- **REQ-32 — Mise à jour sans rien perdre :** WHEN une nouvelle version du jeu est prête pendant que le jeu tourne, THEN le jeu shall la charger au premier moment où rien n'est perdu : sur l'écran de démarrage, ou quand le joueur touche Rejouer. Le jeu shall ne jamais se recharger pendant une partie ni pendant une pause.
+- **REQ-33 — Politique de contenu :** Le jeu shall déclarer une politique de contenu qui n'autorise que ses propres fichiers : aucun script, image, style ni connexion venant d'un autre site.
 
 ## Rules, edge cases and failure modes
 
 | Cas | Comportement |
 |---|---|
 | Le doigt sort de l'écran | La luciole reste à sa dernière position (REQ-01) |
+| Une nouvelle version arrive pendant une partie | La partie continue ; la nouvelle version se charge à Rejouer (REQ-32) |
 | Un téléphone passe en paysage pendant la partie | Pause et message « tourne ton téléphone » ; retour en portrait : écran de pause, un toucher reprend (REQ-31, REQ-22) |
 | Une fenêtre d'ordinateur est plus large que haute | Le jeu reste jouable, rétréci (REQ-31) |
 | Un deuxième doigt se pose pendant la partie | Il est ignoré, le premier doigt garde la luciole (REQ-30) |
@@ -136,7 +139,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 - **Plateforme :** navigateur mobile, en portrait, sur un seul fichier HTML avec un canvas, un manifest et un service worker, sans étape de build.
 - **Visuels :** formes dessinées en code sur le canvas, sans fichiers d'images. Formes et couleurs vivent dans le bloc de paramètres (INV-2), pour changer d'univers sans tout réécrire. Les amanites ont une couleur par ligne.
 - **Boucle de jeu :** pas fixe à 60 images par seconde, avec les délais mesurés en vraies millisecondes. Les positions s'expriment en pourcentages de la zone de jeu.
-- **Hors ligne :** le service worker met en cache tous les fichiers du jeu à la première visite et sert le cache d'abord. Le nom du cache porte un numéro de version, qui doit rester identique à celui du jeu (REQ-29) : le service worker doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour, donc le numéro reste écrit dans les deux fichiers, et un script de contrôle le vérifie à la publication.
+- **Hors ligne :** le service worker met en cache tous les fichiers du jeu à la première visite et sert le cache d'abord. Le nom du cache porte un numéro de version, qui doit rester identique à celui du jeu (REQ-29) : le service worker doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour, donc le numéro reste écrit dans les deux fichiers, et un script de contrôle le vérifie à la publication. Une nouvelle version est prête dès que le service worker la prend en charge ; le jeu la charge sans rien interrompre (REQ-32).
 - **Icône :** un point lumineux jaune (la luciole) sur fond bleu-vert très sombre, lisible en petit. L'écran de démarrage a un fond uni avec le titre.
 - **Goutte :** vitesse de 560 unités par seconde, une seule à l'écran.
 - **Tests :** à la main sur un vrai téléphone (celui de Fifi), pas seulement sur ordinateur, avec le mode debug. L'état du jeu doit être lisible depuis un script. Un script de test automatique est une option du backlog.
@@ -156,7 +159,7 @@ Aucun objectif chiffré en production. La vérification se fait à la main sur u
 | INV-1, INV-2 | S1 |
 | REQ-01 à REQ-13, REQ-21 à REQ-28, REQ-30, REQ-31 | S1 |
 | REQ-15 à REQ-18 (REQ-14 retirée) | S2 |
-| REQ-19, REQ-20, REQ-29 | S3 |
+| REQ-19, REQ-20, REQ-29, REQ-32, REQ-33 | S3 |
 
 Aucune exigence n'est sans histoire.
 

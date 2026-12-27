@@ -15,15 +15,11 @@ Le plantage n'était pas visible sur le Samsung S24 de Fifi : son navigateur gè
 
 ## Restent à traiter
 
-Classés par ordre d'importance. Les points 3, 4, 5, 6, 7 et 9 sont traités sur la branche `develop` (voir plus bas) ; les autres ne sont pas corrigés.
-
-| # | Constat | Gravité | Pourquoi ça compte | Piste |
-|---|---|---|---|---|
-| 8 | **Service worker en « cache d'abord »** : une version cassée reste sur les téléphones jusqu'à la mise à jour du cache | Faible | Une erreur de déploiement est longue à rattraper. Aucune politique de contenu sur la page non plus | Avertir l'utilisateur qu'une mise à jour existe, ajouter une politique de contenu |
+Aucun point de cette revue ne reste ouvert sur la branche `develop`. Sur `main` (version 0.1.4), les points 3 à 9 ne sont **pas** corrigés : ils attendent d'être reportés depuis `develop`.
 
 ## Traités sur la branche `develop`
 
-Ces six points ont été corrigés après la revue, dans la version `0.2.0-dev.6` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
+Ces sept points ont été corrigés après la revue, dans la version `0.2.0-dev.7` (branche `develop`, publiée sous `/develop/`). Chacun a suivi la règle de l'atelier : la spec d'abord, puis le code.
 
 | # | Constat | Ce qui a été fait | Preuve |
 |---|---|---|---|
@@ -32,6 +28,7 @@ Ces six points ont été corrigés après la revue, dans la version `0.2.0-dev.6
 | 5 | Le paysage rétrécit le jeu au lieu de rester en portrait | Décision de Fifi : message et pause sur téléphone. Nouvelle exigence REQ-31 : sur un écran tactile en paysage, la partie se met en pause et la page affiche « tourne ton téléphone » ; au retour en portrait on retrouve l'écran de pause, un toucher reprend. Sur ordinateur, rien ne change | Test écrit avant le code : 3 contrôles sur 7 échouaient, 7/7 après (téléphone simulé en portrait puis paysage, ordinateur large). Rendu du message vérifié sur capture. Pas encore testé en tournant un vrai téléphone |
 | 6 | La version est écrite à deux endroits (`index.html` et le nom du cache dans `sw.js`) | Elle reste écrite aux deux endroits, car `sw.js` doit changer d'octets à chaque version pour que les téléphones détectent la mise à jour. Nouvelle exigence REQ-29, script `check-version.sh`, et le workflow de publication échoue si les deux numéros diffèrent | Script testé sur un cas qui concorde et un cas qui diverge (code retour 1). Le contrôle a tourné sur GitHub au premier push de `develop` : « OK (main) 0.1.4 » et « OK (develop) 0.2.0-dev.3 » |
 | 7 | Des valeurs de présentation hors du bloc `CONFIG` | INV-2 étendue dans la spec à la présentation (positions, tailles de texte, textes, couleurs, proportions des formes). Le code lit `CONFIG.layout`, `CONFIG.look`, `CONFIG.font` et de nouvelles couleurs. Restent hors du bloc : le pas fixe de 60 images par seconde et les garde-fous de la boucle | Déplacer le bouton ou changer la couleur du point lumineux dans `CONFIG` change le jeu. Rendu identique à `main` au bruit près, sauf la pause (comparaison peu concluante) |
+| 8 | Service worker « cache d'abord » : une version cassée reste sur les téléphones | Décision de Fifi : rechargement discret. Nouvelle exigence REQ-32 : quand une nouvelle version est prête, le jeu se recharge seul sur l'écran de démarrage, ou quand on touche Rejouer, jamais pendant une partie ni une pause. Nouvelle exigence REQ-33 : politique de contenu qui n'autorise que les fichiers du jeu (`'unsafe-inline'` reste nécessaire pour le script et le style, car tout le jeu est dans un seul fichier HTML) | Test avec un vrai service worker et une vraie mise à jour publiée pendant le test : 3 cas (écran de démarrage, pendant la partie, Rejouer) et le blocage d'un script externe. Tous échouaient avant, 7/7 après. Pas encore testé sur un téléphone |
 | 9 | Spec : doublon « Tests » / « Test » | Les deux lignes sont fusionnées en une | Lecture de la spec |
 
 Précision sur le point 6 : la revue parlait de trois endroits, mais le README ne contenait que la consigne, pas le numéro. Il y en avait deux.

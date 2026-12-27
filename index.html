@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">   <!-- REQ-33 : seulement les fichiers du jeu -->
 <meta name="theme-color" content="#06121a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +31,7 @@
    les garde-fous de la boucle (voir INV-2 dans la spec).
    ============================================================ */
 const CONFIG = {
-  version: '0.2.0-dev.6',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
+  version: '0.2.0-dev.7',          // identique au nom du cache dans sw.js (REQ-29, vérifié par check-version.sh)
   debug: false,              // REQ-27 : version + images par seconde
   world: { width: 360, height: 640 },
   fireDelayMs: 150,          // REQ-03 : délai après la disparition de la goutte précédente
@@ -230,7 +231,11 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (anchor && anchor.id !== e.pointerId) return;   // REQ-30 : un seul doigt aux commandes
   const p = toWorld(e);
-  if (game.mode === 'over') { if (inButton(p)) startGame(); else return; }   // REQ-17 / REQ-18
+  if (game.mode === 'over') {                                                 // REQ-17 / REQ-18
+    if (!inButton(p)) return;
+    if (updateReady) { location.reload(); return; }                           // REQ-32 : rien n'est perdu ici
+    startGame();
+  }
   else if (game.mode === 'start') startGame();                                // REQ-25
   else if (game.mode === 'paused') game.mode = 'playing';                     // REQ-22
   anchor = { id: e.pointerId, touchX: p.x, shipX: game.shipX };
@@ -397,7 +402,15 @@ window.__game = {
 
 resize();
 requestAnimationFrame(t => { last = fpsStart = t; frame(t); });
+// REQ-32 : une nouvelle version se charge seulement quand rien n'est perdu (écran de démarrage, Rejouer)
+let updateReady = false;
 if ('serviceWorker' in navigator) {   // REQ-20
+  const hadController = !!navigator.serviceWorker.controller;   // faux à la toute première visite
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    updateReady = true;
+    if (game.mode === 'start') location.reload();
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>
