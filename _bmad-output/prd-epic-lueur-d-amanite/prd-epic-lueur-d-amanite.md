@@ -46,7 +46,7 @@ Jeu mobile (PWA installable) inspiré de Space Invaders, sans parent PRD. Promes
 ## Invariants
 
 - **INV-1 — Un seul doigt :** Le jeu shall se jouer avec un seul doigt, sans bouton de tir.
-- **INV-2 — Réglages centralisés :** Le jeu shall lire toutes les valeurs de réglage (délai entre deux tirs, vitesse de la goutte, délais de pas, points, tailles de vague) depuis un seul bloc de paramètres.
+- **INV-2 — Réglages centralisés :** Le jeu shall lire toutes les valeurs de réglage (délai entre deux tirs, vitesse de la goutte, délais de pas, points, tailles de vague) et de présentation (positions et tailles à l'écran, textes, couleurs, proportions des formes) depuis un seul bloc de paramètres. Deux choses restent hors du bloc : le pas fixe de 60 images par seconde et les garde-fous de la boucle de jeu (durée maximale d'une image, nombre maximal de pas rattrapés).
 
 ## Journeys and flows
 
